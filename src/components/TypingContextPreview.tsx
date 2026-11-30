@@ -142,7 +142,7 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
           className="w-full h-full min-w-0 pl-10 pr-14 py-10 will-change-transform"
         >
           {context.kind === "title" ? (
-            <h2 className="text-heading text-ink-inverse tracking-sm font-normal text-balance text-center m-0">
+            <h2 className="text-heading text-ink-sheet tracking-sm font-normal text-balance text-center m-0">
               How can I help?
             </h2>
           ) : context.kind === "user-image" ? (

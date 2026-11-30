@@ -219,7 +219,7 @@ export function CompareTurnItem({
             exit="exit"
             onClick={() => onOpenPicker(turn.id, slot)}
             aria-label={`Pick a bag for slot ${slot === "A" ? 1 : 2}`}
-            className="stack-cell w-full h-full min-h-228 p-10 rounded-slot border border-dashed border-border-glass bg-surface-tile hover:bg-surface-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
+            className="stack-cell w-full h-full min-h-228 p-10 rounded-slot border border-dashed border-border-dashed bg-surface-tile hover:bg-surface-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
           >
             <span className="w-32 h-32 rounded-pill bg-surface-glass border border-border-glass-soft flex items-center justify-center overflow-hidden shrink-0">
               <img
@@ -227,10 +227,10 @@ export function CompareTurnItem({
                 alt=""
                 width={24}
                 height={24}
-                className="w-24 h-24 max-w-none"
+                className="w-24 h-24 max-w-none icon-sheet-fg"
               />
             </span>
-            <span className="text-body text-ink-inverse tracking-xs text-center leading-none">
+            <span className="text-body text-ink-sheet tracking-xs text-center leading-none">
               Pick a bag
             </span>
           </motion.button>
@@ -307,7 +307,7 @@ export function CompareTurnItem({
             },
           }}
           exit={upwardCraftedBubbleVariants.exit as TargetAndTransition}
-          className="self-end bg-surface text-ink p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble flex flex-row items-center gap-6"
+          className="self-end bg-surface-user text-ink-user p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble flex flex-row items-center gap-6"
         >
           {(turn.showCompareIcon ||
             turn.userPrompt === "Help me compare bags") && (
@@ -316,7 +316,7 @@ export function CompareTurnItem({
               alt=""
               width={14}
               height={14}
-              className="w-14 h-14 shrink-0"
+              className="w-14 h-14 shrink-0 icon-sheet-fg"
             />
           )}
           <span className="text-caption tracking-xs text-balance">
@@ -363,7 +363,7 @@ export function CompareTurnItem({
             exit={blurScaleVariants.exit as TargetAndTransition}
             className="self-start flex flex-col gap-5 items-start"
           >
-            <span className="text-micro text-ink-inverse">Coach AI</span>
+            <span className="text-micro text-ink-sheet">Coach AI</span>
             <Box className="w-212 max-w-full bg-surface p-8 rounded-bubble shadow-bubble text-caption text-ink tracking-xs">
               {loadingMessage}
             </Box>
@@ -399,7 +399,7 @@ export function CompareTurnItem({
                   variants={blurScaleVariants}
                   className="self-start flex flex-col gap-5 items-start"
                 >
-                  <span className="text-micro text-ink-inverse">Coach AI</span>
+                  <span className="text-micro text-ink-sheet">Coach AI</span>
                   <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
                     {getCompareSelectingCopy(
                       Boolean(turn.prefilledFromRecent),
@@ -440,8 +440,8 @@ export function CompareTurnItem({
                             className={clsx(
                               "flex-1 min-w-0 min-h-100 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-30 text-left press-scale motion-reduce:transition-none",
                               isConfirmCompareActive
-                                ? "bg-surface text-ink"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-inverse",
+                                ? "bg-surface-user text-ink-user"
+                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
                             )}
                           >
                             <img
@@ -450,8 +450,8 @@ export function CompareTurnItem({
                               width={20}
                               height={20}
                               className={clsx(
-                                "w-20 h-20 shrink-0 transition-icon-invert motion-reduce:transition-none",
-                                isConfirmCompareActive && "invert scale-105",
+                                "w-20 h-20 shrink-0 motion-reduce:transition-none",
+                                isConfirmCompareActive ? "icon-user-fg scale-105" : "icon-sheet-fg",
                               )}
                             />
                             <span className="text-body tracking-xs leading-snug">
@@ -467,8 +467,8 @@ export function CompareTurnItem({
                             className={clsx(
                               "flex-1 min-w-0 min-h-100 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-30 text-left press-scale motion-reduce:transition-none",
                               isConfirmSomethingElseActive
-                                ? "bg-surface text-ink"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-inverse",
+                                ? "bg-surface-user text-ink-user"
+                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
                             )}
                           >
                             <img
@@ -477,9 +477,8 @@ export function CompareTurnItem({
                               width={20}
                               height={20}
                               className={clsx(
-                                "w-20 h-20 shrink-0 transition-icon-invert motion-reduce:transition-none",
-                                isConfirmSomethingElseActive &&
-                                  "invert scale-105",
+                                "w-20 h-20 shrink-0 motion-reduce:transition-none",
+                                isConfirmSomethingElseActive ? "icon-user-fg scale-105" : "icon-sheet-fg",
                               )}
                             />
                             <span className="text-body tracking-xs leading-snug">
@@ -487,7 +486,7 @@ export function CompareTurnItem({
                             </span>
                           </button>
                         </Box>
-                        <span className="text-micro text-ink-inverse">
+                        <span className="text-micro text-ink-sheet">
                           Pick an option to continue
                         </span>
                       </motion.div>
@@ -519,7 +518,7 @@ export function CompareTurnItem({
                     variants={blurScaleVariants}
                     className="flex flex-col gap-5 items-start"
                   >
-                    <span className="text-micro text-ink-inverse">Coach AI</span>
+                    <span className="text-micro text-ink-sheet">Coach AI</span>
                     <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
                       Here’s a quick comparison between {slotA.shortName} and{" "}
                       {slotB.shortName}.
@@ -582,7 +581,7 @@ export function CompareTurnItem({
                   {/* 3. Cascading 6 Spec Rows + Side-by-Side Conversion Footer */}
                   <motion.div
                     variants={staggerCardsVariants}
-                    className="flex flex-col w-full text-ink-inverse"
+                    className="flex flex-col w-full text-ink-sheet"
                   >
                     {specRows.map((row) => (
                       <motion.div
@@ -591,18 +590,18 @@ export function CompareTurnItem({
                         className="py-10 flex flex-row gap-15 w-full border-b border-border-divider"
                       >
                         <Stack className="flex-1 min-w-0 gap-2">
-                          <span className="text-body text-ink-inverse">
+                          <span className="text-body text-ink-sheet">
                             {row.label}
                           </span>
-                          <span className="text-subhead text-ink-inverse-muted tabular-nums">
+                          <span className="text-subhead text-ink-sheet-muted tabular-nums">
                             {row.valueA}
                           </span>
                         </Stack>
                         <Stack className="flex-1 min-w-0 gap-2">
-                          <span className="text-body text-ink-inverse">
+                          <span className="text-body text-ink-sheet">
                             {row.label}
                           </span>
-                          <span className="text-subhead text-ink-inverse-muted tabular-nums">
+                          <span className="text-subhead text-ink-sheet-muted tabular-nums">
                             {row.valueB}
                           </span>
                         </Stack>
@@ -645,10 +644,10 @@ export function CompareTurnItem({
                                     />
                                   </Box>
                                   <Stack className="min-w-0 flex-1 gap-2">
-                                    <span className="text-caption font-medium text-ink-inverse line-clamp-2 leading-tight text-pretty">
+                                    <span className="text-caption font-medium text-ink-sheet line-clamp-2 leading-tight text-pretty">
                                       {bag.shortName}
                                     </span>
-                                    <span className="text-caption text-ink-inverse-muted tabular-nums">
+                                    <span className="text-caption text-ink-sheet-muted tabular-nums">
                                       {bag.priceFormatted}
                                     </span>
                                   </Stack>
@@ -708,7 +707,7 @@ export function CompareTurnItem({
                                   <button
                                     type="button"
                                     onClick={() => onViewBagDetails?.(bag)}
-                                    className="w-full h-36 rounded-pill text-caption text-ink-inverse-soft hover:text-ink-inverse underline tracking-xs flex items-center justify-center press-scale motion-reduce:transition-none"
+                                    className="w-full h-36 rounded-pill text-caption text-ink-sheet-soft hover:text-ink-sheet underline tracking-xs flex items-center justify-center press-scale motion-reduce:transition-none"
                                   >
                                     View details
                                   </button>
@@ -730,7 +729,7 @@ export function CompareTurnItem({
                       variants={blurScaleVariants}
                       className="flex flex-col gap-5 items-start max-w-full min-w-0"
                     >
-                      <span className="text-micro text-ink-inverse">
+                      <span className="text-micro text-ink-sheet">
                         Coach AI
                       </span>
                       <Stack className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble gap-6">
@@ -752,7 +751,7 @@ export function CompareTurnItem({
                       </Box>
 
                       <Cluster className="gap-5">
-                        <span className="text-micro text-ink-inverse">
+                        <span className="text-micro text-ink-sheet">
                           How was my answer?
                         </span>
                         <Cluster>
@@ -764,8 +763,8 @@ export function CompareTurnItem({
                             className={clsx(
                               "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "up"
-                                ? "bg-surface/25"
-                                : "hover:bg-surface/10",
+                                ? "bg-surface-active"
+                                : "hover:bg-surface-glass",
                             )}
                           >
                             <img
@@ -773,7 +772,7 @@ export function CompareTurnItem({
                               alt=""
                               width={24}
                               height={24}
-                              className="w-24 h-24"
+                              className="w-24 h-24 icon-sheet-fg"
                             />
                           </button>
                           <button
@@ -784,8 +783,8 @@ export function CompareTurnItem({
                             className={clsx(
                               "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "down"
-                                ? "bg-surface/25"
-                                : "hover:bg-surface/10",
+                                ? "bg-surface-active"
+                                : "hover:bg-surface-glass",
                             )}
                           >
                             <img
@@ -793,7 +792,7 @@ export function CompareTurnItem({
                               alt=""
                               width={24}
                               height={24}
-                              className="w-24 h-24"
+                              className="w-24 h-24 icon-sheet-fg"
                             />
                           </button>
                         </Cluster>
@@ -821,8 +820,8 @@ export function CompareTurnItem({
                             className={clsx(
                               "flex-1 min-w-0 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-24 text-left press-scale motion-reduce:transition-none",
                               isCompareFeaturesActive
-                                ? "bg-surface text-ink"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-inverse",
+                                ? "bg-surface-user text-ink-user"
+                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
                             )}
                           >
                             <img
@@ -831,8 +830,8 @@ export function CompareTurnItem({
                               width={20}
                               height={20}
                               className={clsx(
-                                "w-20 h-20 shrink-0 transition-icon-invert motion-reduce:transition-none",
-                                isCompareFeaturesActive && "invert scale-105",
+                                "w-20 h-20 shrink-0 motion-reduce:transition-none",
+                                isCompareFeaturesActive ? "icon-user-fg scale-105" : "icon-sheet-fg",
                               )}
                             />
                             <span className="text-body tracking-xs leading-snug">
@@ -850,8 +849,8 @@ export function CompareTurnItem({
                               "flex-1 min-w-0 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-24 text-left press-scale motion-reduce:transition-none",
                               isFollowUpHowToWearActive ||
                                 isFollowUpSomethingElseActive
-                                ? "bg-surface text-ink"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-inverse",
+                                ? "bg-surface-user text-ink-user"
+                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
                             )}
                           >
                             <img
@@ -860,10 +859,11 @@ export function CompareTurnItem({
                               width={20}
                               height={20}
                               className={clsx(
-                                "w-20 h-20 shrink-0 transition-icon-invert motion-reduce:transition-none",
-                                (isFollowUpHowToWearActive ||
-                                  isFollowUpSomethingElseActive) &&
-                                  "invert scale-105",
+                                "w-20 h-20 shrink-0 motion-reduce:transition-none",
+                                isFollowUpHowToWearActive ||
+                                  isFollowUpSomethingElseActive
+                                  ? "icon-user-fg scale-105"
+                                  : "icon-sheet-fg",
                               )}
                             />
                             <span className="text-body tracking-xs leading-snug">
@@ -871,7 +871,7 @@ export function CompareTurnItem({
                             </span>
                           </button>
                         </Box>
-                        <span className="text-micro text-ink-inverse text-center">
+                        <span className="text-micro text-ink-sheet text-center">
                           Pick an option to keep chatting
                         </span>
                       </Stack>

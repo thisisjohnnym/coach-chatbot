@@ -236,8 +236,8 @@ export function ClosedFloatingOverlay({
                           className={clsx(
                             "h-32 px-9 shrink-0 rounded-pill text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
                             contentSpotMode === "general" && !contentSpotDismissed
-                              ? "bg-surface text-ink font-medium"
-                              : "text-ink-inverse-soft hover:text-ink-inverse",
+                              ? "bg-surface-user text-ink-user font-medium"
+                              : "text-ink-sheet-soft hover:text-ink-sheet",
                           )}
                         >
                           General Copy
@@ -252,8 +252,8 @@ export function ClosedFloatingOverlay({
                           className={clsx(
                             "h-32 px-9 shrink-0 rounded-pill text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
                             contentSpotMode === "prompted" && !contentSpotDismissed
-                              ? "bg-surface text-ink font-medium"
-                              : "text-ink-inverse-soft hover:text-ink-inverse",
+                              ? "bg-surface-user text-ink-user font-medium"
+                              : "text-ink-sheet-soft hover:text-ink-sheet",
                           )}
                         >
                           Prompted Ad
@@ -268,8 +268,8 @@ export function ClosedFloatingOverlay({
                           className={clsx(
                             "h-32 px-9 shrink-0 rounded-pill text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
                             contentSpotMode === "compare" && !contentSpotDismissed
-                              ? "bg-surface text-ink font-medium"
-                              : "text-ink-inverse-soft hover:text-ink-inverse",
+                              ? "bg-surface-user text-ink-user font-medium"
+                              : "text-ink-sheet-soft hover:text-ink-sheet",
                           )}
                         >
                           Compare Prompt
@@ -285,14 +285,14 @@ export function ClosedFloatingOverlay({
                         type="button"
                         onClick={onDismissScenarioSelector}
                         aria-label="Dismiss scenario selector"
-                        className="size-32 shrink-0 rounded-pill flex items-center justify-center text-ink-inverse-soft hover:text-ink-inverse hover:bg-surface-tile-hover press-scale motion-reduce:transition-none"
+                        className="size-32 shrink-0 rounded-pill flex items-center justify-center text-ink-sheet-soft hover:text-ink-sheet hover:bg-surface-tile-hover press-scale motion-reduce:transition-none"
                       >
                         <img
                           src="/assets/figma/icon-close-sheet.svg"
                           alt=""
                           width={16}
                           height={16}
-                          className="size-16 shrink-0 opacity-80"
+                          className="size-16 shrink-0 opacity-80 icon-sheet-fg"
                         />
                       </button>
                     </Cluster>

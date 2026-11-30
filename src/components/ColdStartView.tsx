@@ -84,10 +84,10 @@ export function ColdStartView({
         aria-pressed={isSelected}
         onClick={() => onSelectStarter(action)}
         className={clsx(
-          "min-w-0 p-13 rounded-tile border flex flex-col items-start justify-between gap-12 text-left text-ink-inverse cold-start-card press-scale motion-reduce:transition-none will-change-transform",
+          "min-w-0 p-13 rounded-tile border flex flex-col items-start justify-between gap-12 text-left text-ink-sheet cold-start-card press-scale motion-reduce:transition-none will-change-transform",
           isExitingSelection && "pointer-events-none",
           isSelected
-            ? "bg-surface-tile-hover border-surface"
+            ? "bg-surface-tile-hover border-surface-user"
             : "bg-surface-tile hover:bg-surface-tile-hover border-border-glass"
         )}
       >
@@ -96,7 +96,7 @@ export function ColdStartView({
           alt=""
           width={20}
           height={20}
-          className="w-20 h-20 shrink-0"
+          className="w-20 h-20 shrink-0 icon-sheet-fg"
         />
         <span className="text-body tracking-xs text-balance break-words">
           {action.label}
@@ -178,7 +178,7 @@ export function ColdStartView({
           }
           className="cold-start-heading px-10 w-full text-center will-change-transform"
         >
-          <h2 className="text-heading text-ink-inverse tracking-sm font-normal text-balance m-0">
+          <h2 className="text-heading text-ink-sheet tracking-sm font-normal text-balance m-0">
             How can I help?
           </h2>
         </motion.div>

@@ -112,7 +112,7 @@ export function OutfitTurnItem({
             },
           }}
           exit={upwardCraftedBubbleVariants.exit as TargetAndTransition}
-          className="self-end bg-surface text-ink p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble flex flex-row items-center gap-6"
+          className="self-end bg-surface-user text-ink-user p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble flex flex-row items-center gap-6"
         >
           {turn.userPrompt === OUTFIT_STARTER_PROMPT && (
             <img
@@ -120,7 +120,7 @@ export function OutfitTurnItem({
               alt=""
               width={14}
               height={14}
-              className="w-14 h-14 shrink-0"
+              className="w-14 h-14 shrink-0 icon-sheet-fg"
             />
           )}
           <span className="text-caption tracking-xs text-balance">
@@ -166,7 +166,7 @@ export function OutfitTurnItem({
             exit={blurScaleVariants.exit as TargetAndTransition}
             className="self-start flex flex-col gap-5 items-start"
           >
-            <span className="text-micro text-ink-inverse">Coach AI</span>
+            <span className="text-micro text-ink-sheet">Coach AI</span>
             <Box className="w-212 max-w-full bg-surface p-8 rounded-bubble shadow-bubble text-caption text-ink tracking-xs">
               Loading tools
             </Box>
@@ -200,7 +200,7 @@ export function OutfitTurnItem({
                 variants={blurScaleVariants}
                 className="self-start flex flex-col gap-5 items-start"
               >
-                <span className="text-micro text-ink-inverse">Coach AI</span>
+                <span className="text-micro text-ink-sheet">Coach AI</span>
                 <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
                   {OUTFIT_AWAITING_SELFIE_COPY}
                 </Box>
@@ -269,7 +269,7 @@ export function OutfitTurnItem({
                         animate="visible"
                         exit="exit"
                         onClick={() => onPickSelfie(turn.id)}
-                        className="stack-cell w-full h-228 rounded-slot border border-dashed border-border-glass bg-surface-tile hover:bg-surface-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
+                        className="stack-cell w-full h-228 rounded-slot border border-dashed border-border-dashed bg-surface-tile hover:bg-surface-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
                       >
                         <span className="w-32 h-32 pb-2 rounded-pill bg-surface-glass border border-border-glass-soft flex items-center justify-center overflow-hidden shrink-0">
                           <img
@@ -277,10 +277,10 @@ export function OutfitTurnItem({
                             alt=""
                             width={24}
                             height={24}
-                            className="w-24 h-24 max-w-none"
+                            className="w-24 h-24 max-w-none icon-sheet-fg"
                           />
                         </span>
-                        <span className="text-body text-ink-inverse tracking-xs text-center leading-none">
+                        <span className="text-body text-ink-sheet tracking-xs text-center leading-none">
                           Pick a selfie
                         </span>
                       </motion.button>
@@ -316,7 +316,7 @@ export function OutfitTurnItem({
                       variants={blurScaleVariants}
                       className="flex flex-col gap-5 w-full min-w-0 items-start"
                     >
-                      <span className="text-micro text-ink-inverse">
+                      <span className="text-micro text-ink-sheet">
                         Coach AI
                       </span>
                       {OUTFIT_MATCH_REPLY.bags &&
@@ -384,7 +384,7 @@ export function OutfitTurnItem({
                       className="flex flex-col gap-12 items-start max-w-full min-w-0"
                     >
                       <Cluster className="gap-5 pt-2">
-                        <span className="text-micro text-ink-inverse">
+                        <span className="text-micro text-ink-sheet">
                           How was my answer?
                         </span>
                         <Cluster>
@@ -396,8 +396,8 @@ export function OutfitTurnItem({
                             className={clsx(
                               "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "up"
-                                ? "bg-surface/25"
-                                : "hover:bg-surface/10",
+                                ? "bg-surface-active"
+                                : "hover:bg-surface-glass",
                             )}
                           >
                             <img
@@ -405,7 +405,7 @@ export function OutfitTurnItem({
                               alt=""
                               width={24}
                               height={24}
-                              className="w-24 h-24"
+                              className="w-24 h-24 icon-sheet-fg"
                             />
                           </button>
                           <button
@@ -416,8 +416,8 @@ export function OutfitTurnItem({
                             className={clsx(
                               "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "down"
-                                ? "bg-surface/25"
-                                : "hover:bg-surface/10",
+                                ? "bg-surface-active"
+                                : "hover:bg-surface-glass",
                             )}
                           >
                             <img
@@ -425,7 +425,7 @@ export function OutfitTurnItem({
                               alt=""
                               width={24}
                               height={24}
-                              className="w-24 h-24"
+                              className="w-24 h-24 icon-sheet-fg"
                             />
                           </button>
                         </Cluster>
@@ -466,8 +466,8 @@ export function OutfitTurnItem({
                                     className={clsx(
                                       "flex-1 min-w-0 p-10 min-h-112 rounded-tile border border-border-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
                                       isSelected
-                                        ? "bg-surface text-ink"
-                                        : "bg-surface-tile text-ink-inverse hover:bg-surface-tile-hover",
+                                        ? "bg-surface-user text-ink-user"
+                                        : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
                                     )}
                                   >
                                     <img
@@ -476,8 +476,8 @@ export function OutfitTurnItem({
                                       width={20}
                                       height={20}
                                       className={clsx(
-                                        "w-20 h-20 shrink-0 transition-icon-invert motion-reduce:transition-none",
-                                        isSelected && "invert scale-105",
+                                        "w-20 h-20 shrink-0 motion-reduce:transition-none",
+                                        isSelected ? "icon-user-fg scale-105" : "icon-sheet-fg",
                                       )}
                                     />
                                     <span className="text-caption tracking-xs leading-tight text-pretty break-words">
@@ -487,7 +487,7 @@ export function OutfitTurnItem({
                                 );
                               })}
                             </motion.div>
-                            <span className="text-micro text-ink-inverse text-center">
+                            <span className="text-micro text-ink-sheet text-center">
                               Pick an option to keep chatting
                             </span>
                           </motion.div>

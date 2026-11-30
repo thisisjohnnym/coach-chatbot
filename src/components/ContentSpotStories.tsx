@@ -253,6 +253,8 @@ export function ContentSpotStories({
     <Box
       as="section"
       aria-label="Ask Coach AI stories spotlight"
+      // Photo-based story ad keeps its dark palette in every theme
+      data-theme="dark"
       className={clsx(
         "disclosure-grid w-full motion-reduce:transition-none",
         dismissed ? "disclosure-closed" : "disclosure-open",

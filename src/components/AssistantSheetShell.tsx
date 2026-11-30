@@ -20,6 +20,7 @@ import {
 } from "../motion/presets";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
 import { ChatInputDock } from "./ChatInputDock";
+import { ThemeToggle } from "./ThemeToggle";
 import { TypingContextPreview, type TypingContext } from "./TypingContextPreview";
 
 const newChatCtaVariants = {
@@ -185,7 +186,7 @@ export function AssistantSheetShell({
           >
             <LayerGrid className="w-full max-h-full min-h-0 rounded-t-sheet overflow-hidden bg-surface-sheet isolate">
               {/* Textured champagne-taupe background */}
-              <Layer className="w-full h-0 min-h-full pointer-events-none stack-grid grid-rows-1 overflow-hidden z-0">
+              <Layer className="w-full h-0 min-h-full pointer-events-none stack-grid grid-rows-1 overflow-hidden z-0 transition-opacity duration-300 ease-premium motion-reduce:transition-none theme-light:opacity-0">
                 <img
                   src="/assets/figma/sheet-bg.png"
                   alt=""
@@ -237,18 +238,19 @@ export function AssistantSheetShell({
                         alt=""
                         width={20}
                         height={20}
-                        className="w-20 h-20 shrink-0"
+                        className="w-20 h-20 shrink-0 icon-sheet-fg"
                       />
                       <Box
                         as="span"
-                        className="text-body text-ink-inverse tracking-xs pt-3 whitespace-nowrap"
+                        className="text-body text-ink-sheet tracking-xs pt-3 whitespace-nowrap"
                       >
                         Ask Coach AI
                       </Box>
                     </Cluster>
                   </motion.div>
 
-                  <Cluster className="gap-10 h-21 shrink-0">
+                  <Cluster className="gap-14 shrink-0">
+                    <ThemeToggle />
                     <AnimatePresence
                       mode="wait"
                       custom={isTypingFocused}
@@ -282,7 +284,7 @@ export function AssistantSheetShell({
                             as="button"
                             type="button"
                             onClick={onNewChat}
-                            className="text-ink-inverse h-32 px-10 py-6 rounded-pill flex flex-row items-center gap-2 press-scale motion-reduce:transition-none"
+                            className="text-ink-sheet h-32 px-10 py-6 rounded-pill flex flex-row items-center gap-2 press-scale motion-reduce:transition-none"
                           >
                             <Box
                               as="span"
@@ -291,12 +293,12 @@ export function AssistantSheetShell({
                               <img
                                 src="/assets/figma/icon-edit-newchat.svg"
                                 alt=""
-                                className="max-w-none shrink-0"
+                                className="max-w-none shrink-0 icon-sheet-fg"
                               />
                             </Box>
                             <Box
                               as="span"
-                              className="text-caption text-ink-inverse tracking-xs pt-3 whitespace-nowrap"
+                              className="text-caption text-ink-sheet tracking-xs pt-3 whitespace-nowrap"
                             >
                               New Chat
                             </Box>
@@ -367,7 +369,7 @@ export function AssistantSheetShell({
                         <img
                           src="/assets/figma/icon-close-sheet.svg"
                           alt=""
-                          className="shrink-0"
+                          className="shrink-0 icon-sheet-fg"
                         />
                       </Box>
                     </motion.div>

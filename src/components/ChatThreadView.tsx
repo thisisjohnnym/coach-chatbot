@@ -91,7 +91,7 @@ export function resetSeenChatTurnIds() {
 function TypingIndicatorPill() {
   return (
     <Stack className="gap-5 items-start">
-      <span className="text-micro text-ink-inverse">Coach AI</span>
+      <span className="text-micro text-ink-sheet">Coach AI</span>
       <Box
         role="status"
         aria-label="Coach AI is typing"
@@ -540,7 +540,7 @@ export function ChatThreadView({
                       },
                     }}
                     exit={blurScaleVariants.exit as TargetAndTransition}
-                    className="self-end bg-surface text-ink p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble"
+                    className="self-end bg-surface-user text-ink-user p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble"
                   >
                     <p className="text-caption tracking-xs text-balance m-0">
                       {turn.userPrompt}
@@ -614,7 +614,7 @@ export function ChatThreadView({
                             variants={blurScaleVariants}
                             className="flex flex-col gap-5 items-start max-w-full min-w-0"
                           >
-                            <span className="text-micro text-ink-inverse">
+                            <span className="text-micro text-ink-sheet">
                               Coach AI
                             </span>
                             <Stack className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble gap-10">
@@ -674,7 +674,7 @@ export function ChatThreadView({
                           variants={blurScaleVariants}
                           className="flex flex-col gap-5 w-full min-w-0 items-start"
                         >
-                          <span className="text-micro text-ink-inverse">
+                          <span className="text-micro text-ink-sheet">
                             Coach AI
                           </span>
                           {turn.reply.bags && turn.reply.bags.length > 0 && (
@@ -874,7 +874,7 @@ export function ChatThreadView({
                         })()}
 
                         <Cluster className="gap-5 pt-2">
-                          <span className="text-micro text-ink-inverse">
+                          <span className="text-micro text-ink-sheet">
                             How was my answer?
                           </span>
                           <Cluster>
@@ -886,8 +886,8 @@ export function ChatThreadView({
                               className={clsx(
                                 "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                                 turn.feedback === "up"
-                                  ? "bg-surface/25"
-                                  : "hover:bg-surface/10",
+                                  ? "bg-surface-active"
+                                  : "hover:bg-surface-glass",
                               )}
                             >
                               <img
@@ -895,7 +895,7 @@ export function ChatThreadView({
                                 alt=""
                                 width={24}
                                 height={24}
-                                className="w-24 h-24"
+                                className="w-24 h-24 icon-sheet-fg"
                               />
                             </button>
                             <button
@@ -906,8 +906,8 @@ export function ChatThreadView({
                               className={clsx(
                                 "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                                 turn.feedback === "down"
-                                  ? "bg-surface/25"
-                                  : "hover:bg-surface/10",
+                                  ? "bg-surface-active"
+                                  : "hover:bg-surface-glass",
                               )}
                             >
                               <img
@@ -915,7 +915,7 @@ export function ChatThreadView({
                                 alt=""
                                 width={24}
                                 height={24}
-                                className="w-24 h-24"
+                                className="w-24 h-24 icon-sheet-fg"
                               />
                             </button>
                           </Cluster>
@@ -955,8 +955,8 @@ export function ChatThreadView({
                                     className={clsx(
                                       "flex-1 min-w-0 p-10 min-h-112 rounded-tile border border-border-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
                                       isSelected
-                                        ? "bg-surface text-ink"
-                                        : "bg-surface-tile text-ink-inverse hover:bg-surface-tile-hover",
+                                        ? "bg-surface-user text-ink-user"
+                                        : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
                                     )}
                                   >
                                     <img
@@ -965,8 +965,8 @@ export function ChatThreadView({
                                       width={20}
                                       height={20}
                                       className={clsx(
-                                        "w-20 h-20 shrink-0 transition-icon-invert motion-reduce:transition-none",
-                                        isSelected && "invert scale-105",
+                                        "w-20 h-20 shrink-0 motion-reduce:transition-none",
+                                        isSelected ? "icon-user-fg scale-105" : "icon-sheet-fg",
                                       )}
                                     />
                                     <span className="text-caption tracking-xs leading-tight text-pretty break-words">
@@ -976,7 +976,7 @@ export function ChatThreadView({
                                 );
                               })}
                             </motion.div>
-                            <span className="text-micro text-ink-inverse text-center">
+                            <span className="text-micro text-ink-sheet text-center">
                               Pick an option to keep chatting
                             </span>
                           </motion.div>
@@ -1002,14 +1002,14 @@ export function ChatThreadView({
               animate="visible"
               exit="exit"
               onClick={handleScrollDownCue}
-              className="pointer-events-auto w-40 h-40 rounded-pill bg-surface shadow-scroll-cue flex items-center justify-center press-scale motion-reduce:transition-none"
+              className="pointer-events-auto w-40 h-40 rounded-pill bg-surface-user shadow-scroll-cue flex items-center justify-center press-scale motion-reduce:transition-none"
             >
               <img
                 src="/assets/figma/icon-arrow-down.svg"
                 alt="Scroll down"
                 width={20}
                 height={20}
-                className="w-20 h-20"
+                className="w-20 h-20 icon-sheet-fg"
               />
             </motion.button>
           )}

@@ -29,21 +29,12 @@
   --spacing: 1px;
 
   /* Semantic surfaces */
-  --color-stage: #0e0d0c;
   --color-surface: #ffffff;
   --color-surface-muted: #f5f4f2;
   --color-surface-tabs: #333333;
   --color-surface-portrait: #bfb4ab;
   --color-surface-orb: #4b3a2d;
   --color-surface-orb-glow: #8b786a;
-  --color-surface-sheet: #3d3027;
-  --color-surface-sheet-wash: rgba(0, 0, 0, 0.4);
-  --color-surface-tile: rgba(0, 0, 0, 0.12);
-  --color-surface-tile-hover: rgba(255, 255, 255, 0.16);
-  --color-surface-glass: rgba(255, 255, 255, 0.1);
-  --color-surface-dock: rgba(0, 0, 0, 0.35);
-  --color-surface-selector: rgba(20, 19, 18, 0.86);
-  --color-surface-scrim: rgba(0, 0, 0, 0.68);
   --color-surface-modal-scrim: rgba(0, 0, 0, 0.6);
   --color-surface-recommend: #427e2b;
   --color-surface-scrollbar: rgba(225, 225, 225, 0.75);
@@ -53,7 +44,6 @@
   --color-ink-primary: #000003;
   --color-ink-charcoal: #333333;
   --color-ink-muted: #6d6d6d;
-  --color-ink-subtle: #949494;
   --color-ink-inverse: #ffffff;
   --color-ink-inverse-muted: rgba(255, 255, 255, 0.6);
   --color-ink-inverse-soft: rgba(255, 255, 255, 0.78);
@@ -64,10 +54,6 @@
   --color-border-chip: #c5c5c5;
   --color-border-subtle: #e1e1e1;
   --color-border-faint: #f0f0f0;
-  --color-border-glass: rgba(255, 255, 255, 0.4);
-  --color-border-glass-soft: rgba(255, 255, 255, 0.3);
-  --color-border-divider: rgba(255, 255, 255, 0.2);
-  --color-border-dock: rgba(255, 255, 255, 0.1);
   --color-stroke-ai-cyan: #16e2ed;
   --color-stroke-ai-gold: #eda916;
   --color-stroke-ai-magenta: #ed16cd;
@@ -108,7 +94,6 @@
   /* Shadows */
   --shadow-fab: 0 6px 15px rgba(0, 0, 0, 0.16);
   --shadow-resume-pill: 0 1px 2px rgba(0, 0, 0, 0.06), 0 5px 12px rgba(0, 0, 0, 0.08);
-  --shadow-scroll-cue: 0 15px 12px rgba(52, 39, 29, 0.65);
   --shadow-bubble: 0 4px 16px rgba(0, 0, 0, 0.08);
   /* Figma assistant ad prompt cards (node 2219:49477) */
   --shadow-ad-prompt: 0 6px 10px -3px rgba(0, 0, 0, 0.1);
@@ -118,6 +103,126 @@
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-sheet-ios: cubic-bezier(0.32, 0.72, 0, 1);
   --blur-subtle: 2px;
+}
+
+/*
+ * Theme roles — dark is the original look, light follows the Figma "Chat theme" collection.
+ * Raw values live in --t-* custom properties; the @theme inline block maps them to utilities
+ * so a [data-theme] ancestor (html, or a dark island such as the Stories ad) re-resolves them.
+ */
+:root,
+[data-theme="dark"] {
+  --t-stage: #0e0d0c;
+  --t-sheet: #3d3027;
+  --t-sheet-wash: rgba(0, 0, 0, 0.4);
+  --t-scrim: rgba(0, 0, 0, 0.68);
+  --t-tile: rgba(0, 0, 0, 0.12);
+  --t-tile-hover: rgba(255, 255, 255, 0.16);
+  --t-glass: rgba(255, 255, 255, 0.1);
+  --t-dock: rgba(0, 0, 0, 0.35);
+  --t-selector: rgba(20, 19, 18, 0.86);
+  --t-active: rgba(255, 255, 255, 0.25);
+  --t-user: #ffffff;
+  --t-on-user: #000000;
+  --t-ink-sheet: #ffffff;
+  --t-ink-sheet-muted: rgba(255, 255, 255, 0.6);
+  --t-ink-sheet-soft: rgba(255, 255, 255, 0.78);
+  --t-ink-subtle: #949494;
+  --t-border-glass: rgba(255, 255, 255, 0.4);
+  --t-border-glass-soft: rgba(255, 255, 255, 0.3);
+  --t-border-dashed: rgba(255, 255, 255, 0.4);
+  --t-border-divider: rgba(255, 255, 255, 0.2);
+  --t-border-dock: rgba(255, 255, 255, 0.1);
+  --t-shadow-scroll-cue: 0 15px 12px rgba(52, 39, 29, 0.65);
+  --t-icon-on-sheet: none;
+  --t-icon-on-user: invert(1);
+}
+
+[data-theme="light"] {
+  --t-stage: #e8e8e8;
+  --t-sheet: #f0f0f0;
+  --t-sheet-wash: rgba(255, 255, 255, 0);
+  --t-scrim: rgba(0, 0, 0, 0.32);
+  --t-tile: #ffffff;
+  --t-tile-hover: #f5f5f5;
+  --t-glass: rgba(0, 0, 0, 0.06);
+  --t-dock: #ffffff;
+  --t-selector: rgba(255, 255, 255, 0.92);
+  --t-active: rgba(0, 0, 0, 0.1);
+  --t-user: #000000;
+  --t-on-user: #ffffff;
+  --t-ink-sheet: #000000;
+  --t-ink-sheet-muted: #6d6d6d;
+  --t-ink-sheet-soft: #6d6d6d;
+  --t-ink-subtle: #6d6d6d;
+  --t-border-glass: #e1e1e1;
+  --t-border-glass-soft: #e1e1e1;
+  --t-border-dashed: #c5c5c5;
+  --t-border-divider: rgba(0, 0, 0, 0.2);
+  --t-border-dock: #e1e1e1;
+  --t-shadow-scroll-cue: 0 6px 14px rgba(0, 0, 0, 0.14);
+  --t-icon-on-sheet: invert(1);
+  --t-icon-on-user: none;
+}
+
+@theme inline {
+  --color-stage: var(--t-stage);
+  --color-surface-sheet: var(--t-sheet);
+  --color-surface-sheet-wash: var(--t-sheet-wash);
+  --color-surface-scrim: var(--t-scrim);
+  --color-surface-tile: var(--t-tile);
+  --color-surface-tile-hover: var(--t-tile-hover);
+  --color-surface-glass: var(--t-glass);
+  --color-surface-dock: var(--t-dock);
+  --color-surface-selector: var(--t-selector);
+  --color-surface-active: var(--t-active);
+  --color-surface-user: var(--t-user);
+  --color-ink-user: var(--t-on-user);
+  --color-ink-sheet: var(--t-ink-sheet);
+  --color-ink-sheet-muted: var(--t-ink-sheet-muted);
+  --color-ink-sheet-soft: var(--t-ink-sheet-soft);
+  --color-ink-subtle: var(--t-ink-subtle);
+  --color-border-glass: var(--t-border-glass);
+  --color-border-glass-soft: var(--t-border-glass-soft);
+  --color-border-dashed: var(--t-border-dashed);
+  --color-border-divider: var(--t-border-divider);
+  --color-border-dock: var(--t-border-dock);
+  --shadow-scroll-cue: var(--t-shadow-scroll-cue);
+}
+
+/* Targets descendants of [data-theme="light"] so dark islands (nested [data-theme="dark"]) stay dark */
+@custom-variant theme-light (&:where([data-theme="light"] *));
+
+/* Icons drawn white-on-dark: flip with the theme so they stay readable on the sheet */
+@utility icon-sheet-fg {
+  filter: var(--t-icon-on-sheet);
+  transition-property: filter, scale;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-premium);
+}
+
+/* White-source icons that sit on the inverse surface (user bubble, send button, selected tile) */
+@utility icon-user-fg {
+  filter: var(--t-icon-on-user);
+  transition-property: filter, scale;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-premium);
+}
+
+/* Theme toggle: thumb slide, icon rotate/scale and color change share one 300ms curve */
+@utility transition-toggle {
+  transition-property: color, background-color, rotate, scale, translate;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-premium);
+}
+
+/* Colors cross-fade for the moment a theme switch happens (set by ThemeProvider) */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, filter;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-premium);
 }
 
 /* Single-cell CSS Grid overlap eliminates unnecessary position: relative / absolute */

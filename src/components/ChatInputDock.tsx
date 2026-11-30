@@ -123,7 +123,7 @@ export function ChatInputDock({
             rows={1}
             aria-label={placeholderCopy}
             placeholder={placeholderCopy}
-            className="block w-full max-h-96 bg-transparent border-0 outline-none resize-none ios-safe-prompt-field text-ink-inverse tracking-xs placeholder:text-ink-inverse select-text disabled:opacity-60"
+            className="block w-full max-h-96 bg-transparent border-0 outline-none resize-none ios-safe-prompt-field text-ink-sheet tracking-xs placeholder:text-ink-sheet select-text disabled:opacity-60"
           />
         </Box>
 
@@ -139,7 +139,7 @@ export function ChatInputDock({
             <img
               src="/assets/figma/icon-mic.svg"
               alt=""
-              className="max-w-none shrink-0"
+              className="max-w-none shrink-0 icon-sheet-fg"
             />
           </Box>
 
@@ -153,18 +153,18 @@ export function ChatInputDock({
             <Layer
               as="span"
               className={clsx(
-                "z-0 w-46 h-36 mt-4 rounded-pill send-orb-halo pointer-events-none motion-reduce:transition-none",
+                "z-0 w-46 h-36 mt-4 rounded-pill send-orb-halo pointer-events-none motion-reduce:transition-none theme-light:opacity-0",
                 hasPrompt ? "opacity-100 scale-105" : "opacity-100 scale-100",
               )}
             />
             <Layer
               as="span"
-              className="z-10 w-46 h-40 rounded-pill bg-surface flex items-center justify-center"
+              className="z-10 w-46 h-40 rounded-pill bg-surface-user flex items-center justify-center transition-colors duration-300 ease-premium motion-reduce:transition-none"
             >
               <img
                 src="/assets/figma/icon-chevron-send.svg"
                 alt=""
-                className="shrink-0 rotate-90 invert"
+                className="shrink-0 rotate-90 icon-user-fg"
               />
             </Layer>
           </LayerGrid>
