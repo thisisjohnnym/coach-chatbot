@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import clsx from "clsx";
 import {
   AnimatePresence,
@@ -14,6 +21,7 @@ import {
 } from "../data/catalog";
 import { DURATION_EXIT, EASE_PREMIUM, blurScaleVariants } from "../motion/presets";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
+import { ParallaxItem, useSpotParallax } from "./SpotParallax";
 
 const STORY_COUNT = 4;
 const STORY_DURATION_MS = 6000;
@@ -27,6 +35,8 @@ export type StoriesSpotAction =
 export interface ContentSpotStoriesProps {
   dismissed: boolean;
   paused?: boolean;
+  /** Scroll container the spot lives in; drives the scrubbed parallax. */
+  scrollRef?: RefObject<HTMLDivElement | null>;
   onTriggerAction: (action: StoriesSpotAction) => void;
   onDismiss: () => void;
 }
@@ -89,11 +99,13 @@ function StoryTypingDots() {
 export function ContentSpotStories({
   dismissed,
   paused = false,
+  scrollRef,
   onTriggerAction,
   onDismiss,
 }: ContentSpotStoriesProps) {
   const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const parallaxProgress = useSpotParallax(scrollRef, containerRef);
   const activeBarRef = useRef<HTMLDivElement | null>(null);
   const elapsedMsRef = useRef(0);
   const pointerDownRef = useRef<{
@@ -277,7 +289,12 @@ export function ContentSpotStories({
             {/* Upper 517px region: Stories progress bars + Ask Coach AI badge + active slide stage */}
             <Stack className="w-full flex-1 min-h-0 justify-between pt-24 pb-24 px-24">
               {/* Top Stories Progress Bars + Ask Coach AI Branding */}
-              <Stack className="w-full gap-20 shrink-0">
+              <ParallaxItem
+                progress={parallaxProgress}
+                order={0}
+                distance={36}
+                className="flex flex-col w-full gap-20 shrink-0"
+              >
                 <Box
                   role="tablist"
                   aria-label="Coach AI story slides"
@@ -330,10 +347,15 @@ export function ContentSpotStories({
                     Ask Coach AI
                   </span>
                 </Cluster>
-              </Stack>
+              </ParallaxItem>
 
               {/* Middle Stage: 4 Contextual Story Demos */}
-              <LayerGrid className="w-full flex-1 min-h-0 items-end pt-16 overflow-visible">
+              <ParallaxItem
+                progress={parallaxProgress}
+                order={1}
+                distance={84}
+                className="stack-grid w-full flex-1 min-h-0 items-end pt-16 overflow-visible"
+              >
                 <AnimatePresence mode="wait" initial={false}>
                   {activeSlide === 0 && (
                     <motion.div
@@ -679,7 +701,7 @@ export function ContentSpotStories({
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </LayerGrid>
+              </ParallaxItem>
             </Stack>
 
             {/* Bottom Rounded Story CTA / Prompt Dock */}

@@ -120,7 +120,8 @@ export function PlpListing({
   return (
     <div
       ref={scrollRef}
-      className="stack-cell h-full w-full overflow-y-auto no-scrollbar bg-surface pb-120"
+      // layout-relative-needed: motion's useScroll measures the Content Spot against this container and requires a positioned ancestor
+      className="relative stack-cell h-full w-full overflow-y-auto no-scrollbar bg-surface pb-120"
     >
       {/* Top brand tab bar */}
       <Cluster className="bg-surface-tabs h-48 w-full min-w-0 px-10 pt-8 justify-between gap-6">
@@ -316,6 +317,7 @@ export function PlpListing({
         <ContentSpotStories
           dismissed={contentSpotDismissed}
           paused={storiesPaused}
+          scrollRef={scrollRef}
           onTriggerAction={onTriggerStoriesAction}
           onDismiss={onDismissContentSpot}
         />
@@ -324,6 +326,7 @@ export function PlpListing({
           mode={contentSpotMode}
           dismissed={contentSpotDismissed}
           recentComparePair={recentComparePair}
+          scrollRef={scrollRef}
           onOpenAssistant={onOpenAssistant}
           onDismiss={onDismissContentSpot}
         />

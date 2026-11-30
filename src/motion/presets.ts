@@ -70,7 +70,11 @@ export const EXIT_SETTLE_MS = 580;
 export const COLD_START_EXIT_DURATION = 0.56;
 export const COLD_START_SETTLE_MS = 580;
 export const RESUME_PILL_DELAY_MS = 260;
-export const FOCUSED_TYPING_STAGE_HEIGHT = 12;
+/** Typing mode context strip (Figma 2029:39306): 146px strip, 10px gap above and below. */
+export const TYPING_CONTEXT_STRIP_HEIGHT = 146;
+/** "How can I help?" title line box (24px × 1.2) when there is no chat to show. */
+export const TYPING_CONTEXT_TITLE_HEIGHT = 29;
+export const TYPING_CONTEXT_GAP = 10;
 export const TYPING_STAGE_SETTLE_MS = 600;
 
 export const TRANSITION_ENTER: Transition = {

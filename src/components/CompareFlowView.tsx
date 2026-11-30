@@ -67,6 +67,19 @@ export interface CompareTurnItemProps {
   onFeedback: (turnId: string, vote: "up" | "down") => void;
 }
 
+/** Coach AI copy shared with the typing-mode context strip so both always match. */
+export const COMPARE_FOLLOW_UP_QUESTION =
+  "Would you like to know about something specific or compare something else?";
+
+export function getCompareSelectingCopy(
+  prefilledFromRecent: boolean,
+  hasBothSlots: boolean,
+): string {
+  return prefilledFromRecent && hasBothSlots
+    ? "I pulled in the last two styles you viewed — compare their silhouette, size, carry options, and best occasions side by side, or edit your choices below."
+    : "Select two bags below and I’ll compare their silhouette, size, carry options, and best occasions side by side.";
+}
+
 export const seenCompareBubbleTurnIds = new Set<string>();
 export const seenCompareSelectingTurnIds = new Set<string>();
 export const seenCompareResultsTurnIds = new Set<string>();
@@ -388,9 +401,10 @@ export function CompareTurnItem({
                 >
                   <span className="text-micro text-ink-inverse">Coach AI</span>
                   <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
-                    {turn.prefilledFromRecent && slotA && slotB
-                      ? "I pulled in the last two styles you viewed — compare their silhouette, size, carry options, and best occasions side by side, or edit your choices below."
-                      : "Select two bags below and I’ll compare their silhouette, size, carry options, and best occasions side by side."}
+                    {getCompareSelectingCopy(
+                      Boolean(turn.prefilledFromRecent),
+                      Boolean(slotA && slotB),
+                    )}
                   </Box>
                 </motion.div>
 
@@ -734,8 +748,7 @@ export function CompareTurnItem({
                       className="flex flex-col gap-4 items-start max-w-full min-w-0"
                     >
                       <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
-                        Would you like to know about something specific or
-                        compare something else?
+                        {COMPARE_FOLLOW_UP_QUESTION}
                       </Box>
 
                       <Cluster className="gap-5">

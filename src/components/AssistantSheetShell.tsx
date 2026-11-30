@@ -20,6 +20,7 @@ import {
 } from "../motion/presets";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
 import { ChatInputDock } from "./ChatInputDock";
+import { TypingContextPreview, type TypingContext } from "./TypingContextPreview";
 
 const newChatCtaVariants = {
   hidden: blurScaleVariants.hidden,
@@ -51,6 +52,7 @@ export interface AssistantSheetShellProps {
   open: boolean;
   stageHeight: number;
   isTypingFocused?: boolean;
+  typingContext?: TypingContext;
   isExpandingFromSubmit?: boolean;
   staggerChrome?: boolean;
   showNewChat: boolean;
@@ -71,6 +73,7 @@ export function AssistantSheetShell({
   open,
   stageHeight,
   isTypingFocused = false,
+  typingContext = { kind: "title" },
   isExpandingFromSubmit = false,
   staggerChrome = true,
   showNewChat,
@@ -376,16 +379,25 @@ export function AssistantSheetShell({
                   initial={{ height: stageHeight }}
                   animate={{ height: stageHeight }}
                   transition={stageHeightTransition}
-                  inert={isTypingFocused || undefined}
                   className={clsx(
-                    "w-full min-w-0 min-h-0 shrink z-10 overflow-visible",
+                    "stack-grid grid-rows-1 w-full min-w-0 min-h-0 shrink z-10 overflow-visible",
                     shouldClipStage && "clip-stage-bottom",
                     isTypingFocused && "pointer-events-none",
                   )}
                 >
-                  <div className="w-full h-stage-content max-h-full min-w-0 min-h-0 overflow-visible">
+                  <Layer
+                    inert={isTypingFocused || undefined}
+                    className="w-full h-stage-content max-h-full min-w-0 min-h-0 overflow-visible"
+                  >
                     {children}
-                  </div>
+                  </Layer>
+                  {/* Typing mode: latest message stays visible above the dock (Figma 2029:39306) */}
+                  <Layer className="w-full h-full min-w-0 min-h-0 z-10">
+                    <TypingContextPreview
+                      context={typingContext}
+                      visible={isTypingFocused}
+                    />
+                  </Layer>
                 </motion.div>
 
                 {/* Persistent Input Dock — rises + unblurs late in the open choreography */}

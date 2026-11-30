@@ -1,3 +1,4 @@
+import { useRef, type RefObject } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -11,11 +12,14 @@ import {
 } from "../data/catalog";
 import { blurScaleVariants } from "../motion/presets";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
+import { ParallaxItem, useSpotParallax } from "./SpotParallax";
 
 export interface ContentSpotAdProps {
   mode: ContentSpotMode;
   dismissed: boolean;
   recentComparePair?: [BagProduct, BagProduct];
+  /** Scroll container the spot lives in; drives the scrubbed parallax. */
+  scrollRef?: RefObject<HTMLDivElement | null>;
   onOpenAssistant: (mode: ContentSpotMode, prompt?: string) => void;
   /** @deprecated Dismiss control removed from the ad UI. */
   onDismiss?: () => void;
@@ -169,12 +173,16 @@ function DemoChatAdBody({
 function PromptCardsAdBody({
   mode,
   recentComparePair,
+  scrollRef,
   onOpenAssistant,
 }: {
   mode: ContentSpotMode;
   recentComparePair: [BagProduct, BagProduct];
+  scrollRef?: RefObject<HTMLDivElement | null>;
   onOpenAssistant: (mode: ContentSpotMode, prompt?: string) => void;
 }) {
+  const targetRef = useRef<HTMLDivElement | null>(null);
+  const parallaxProgress = useSpotParallax(scrollRef, targetRef);
   const adCopy = getContentSpotAdCopy(mode, recentComparePair);
   // Figma assistant ad 2219:49477 shows two floating prompt bubbles over the portrait.
   const floatingPrompts = adCopy.prompts.slice(0, 2);
@@ -200,6 +208,7 @@ function PromptCardsAdBody({
       : `prompts-${mode}`;
 
   return (
+    <div ref={targetRef}>
     <LayerGrid className="w-full h-482 overflow-hidden">
       <Layer className="w-full h-482 pointer-events-none">
         <img
@@ -209,23 +218,33 @@ function PromptCardsAdBody({
         />
       </Layer>
 
-      <Layer className="flex flex-col items-center justify-between px-20 py-30 h-482 z-10">
-        <h2 className="w-full max-w-306 text-center text-title text-ink-inverse tracking-sm text-balance m-0">
-          {adCopy.headlineLines[0]}
-          <br />
-          {adCopy.headlineLines[1]}
-        </h2>
+      <Layer className="flex flex-col items-center justify-between px-20 py-30 h-482">
+        <ParallaxItem
+          progress={parallaxProgress}
+          order={0}
+          distance={36}
+          className="w-full max-w-306"
+        >
+          <h2 className="w-full text-center text-title text-ink-inverse tracking-sm text-balance m-0">
+            {adCopy.headlineLines[0]}
+            <br />
+            {adCopy.headlineLines[1]}
+          </h2>
+        </ParallaxItem>
 
-        <LayerGrid className="w-213 h-296 bg-surface-portrait overflow-hidden pointer-events-none">
-          <img
-            key={heroImage.src}
-            src={heroImage.src}
-            alt={heroImage.alt}
-            className="stack-cell w-213 h-296 object-cover"
-          />
-        </LayerGrid>
+        <ParallaxItem progress={parallaxProgress} order={1} distance={72}>
+          <LayerGrid className="w-213 h-296 bg-surface-portrait overflow-hidden pointer-events-none">
+            <img
+              key={heroImage.src}
+              src={heroImage.src}
+              alt={heroImage.alt}
+              className="stack-cell w-213 h-296 object-cover"
+            />
+          </LayerGrid>
+        </ParallaxItem>
 
-        <Cluster className="justify-center">
+        {/* z-30: the CTA must stay above the floating prompt bubbles (z-20) that parallax down over it */}
+        <Cluster className="justify-center z-30">
           <button
             type="button"
             data-spot-cta="true"
@@ -257,46 +276,61 @@ function PromptCardsAdBody({
             className="w-full h-482 px-20 pt-148 pointer-events-none flex flex-row items-start justify-between gap-12"
           >
             {floatingPrompts[0] && (
-              <button
-                type="button"
-                onClick={() => onOpenAssistant(mode, floatingPrompts[0])}
-                className="pointer-events-auto flex-1 min-w-0 max-w-181 bg-surface p-8 rounded-bubble shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-1 motion-reduce:transition-none"
+              <ParallaxItem
+                progress={parallaxProgress}
+                order={2}
+                distance={112}
+                className="flex-1 min-w-0 max-w-181"
               >
-                <img
-                  src="/assets/figma/sparkle-black.svg"
-                  alt=""
-                  width={16}
-                  height={16}
-                  className="w-16 h-16 shrink-0"
-                />
-                <span className="w-full text-caption text-ink tracking-xs text-balance">
-                  {floatingPrompts[0]}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAssistant(mode, floatingPrompts[0])}
+                  className="pointer-events-auto w-full bg-surface p-8 rounded-bubble shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-1 motion-reduce:transition-none"
+                >
+                  <img
+                    src="/assets/figma/sparkle-black.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="w-16 h-16 shrink-0"
+                  />
+                  <span className="w-full text-caption text-ink tracking-xs text-balance">
+                    {floatingPrompts[0]}
+                  </span>
+                </button>
+              </ParallaxItem>
             )}
 
             {floatingPrompts[1] && (
-              <button
-                type="button"
-                onClick={() => onOpenAssistant(mode, floatingPrompts[1])}
-                className="pointer-events-auto flex-1 min-w-0 max-w-181 mt-72 bg-surface p-8 rounded-bubble shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-2 motion-reduce:transition-none"
+              <ParallaxItem
+                progress={parallaxProgress}
+                order={3}
+                distance={148}
+                className="flex-1 min-w-0 max-w-181 mt-72"
               >
-                <img
-                  src="/assets/figma/sparkle-black.svg"
-                  alt=""
-                  width={16}
-                  height={16}
-                  className="w-16 h-16 shrink-0"
-                />
-                <span className="w-full text-caption text-ink tracking-xs text-balance">
-                  {floatingPrompts[1]}
-                </span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenAssistant(mode, floatingPrompts[1])}
+                  className="pointer-events-auto w-full bg-surface p-8 rounded-bubble shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-2 motion-reduce:transition-none"
+                >
+                  <img
+                    src="/assets/figma/sparkle-black.svg"
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="w-16 h-16 shrink-0"
+                  />
+                  <span className="w-full text-caption text-ink tracking-xs text-balance">
+                    {floatingPrompts[1]}
+                  </span>
+                </button>
+              </ParallaxItem>
             )}
           </motion.div>
         </AnimatePresence>
       </Layer>
     </LayerGrid>
+    </div>
   );
 }
 
@@ -304,6 +338,7 @@ export function ContentSpotAd({
   mode,
   dismissed,
   recentComparePair = DEFAULT_RECENT_COMPARE_BAGS,
+  scrollRef,
   onOpenAssistant,
 }: ContentSpotAdProps) {
   return (
@@ -320,6 +355,7 @@ export function ContentSpotAd({
           <PromptCardsAdBody
             mode={mode}
             recentComparePair={recentComparePair}
+            scrollRef={scrollRef}
             onOpenAssistant={onOpenAssistant}
           />
         ) : (

@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -30,7 +31,6 @@ import {
   DURATION_EXIT,
   EASE_PREMIUM,
   EXIT_SETTLE_MS,
-  FOCUSED_TYPING_STAGE_HEIGHT,
   RESUME_PILL_DELAY_MS,
   TYPING_STAGE_SETTLE_MS,
 } from "./motion/presets";
@@ -47,6 +47,10 @@ import {
 } from "./components/ChatThreadView";
 import type { CompareThreadTurn } from "./components/CompareFlowView";
 import type { OutfitThreadTurn } from "./components/OutfitFlowView";
+import {
+  getTypingContext,
+  getTypingContextStageHeight,
+} from "./components/TypingContextPreview";
 import { ProductPickerModal } from "./components/ProductPickerModal";
 import { ProductDetailModal } from "./components/ProductDetailModal";
 
@@ -301,7 +305,15 @@ export function App() {
     viewportHeight - SHEET_CHROME_AND_SCRIM_RESERVE
   );
   const restingStageHeight = Math.min(rawStageHeight, availableStageHeight);
-  const stageHeight = isTypingFocused ? FOCUSED_TYPING_STAGE_HEIGHT : restingStageHeight;
+  // Typing mode keeps the latest message visible above the dock; cold start has no chat yet.
+  const typingContext = useMemo(
+    () =>
+      activeView === "thread" ? getTypingContext(turns) : ({ kind: "title" } as const),
+    [activeView, turns]
+  );
+  const stageHeight = isTypingFocused
+    ? Math.min(getTypingContextStageHeight(typingContext), availableStageHeight)
+    : restingStageHeight;
 
   useLayoutEffect(() => {
     document.documentElement.style.setProperty(
@@ -1266,6 +1278,7 @@ export function App() {
               open={sheetOpen}
               stageHeight={stageHeight}
               isTypingFocused={isTypingFocused}
+              typingContext={typingContext}
               isExpandingFromSubmit={isExpandingFromSubmit}
               staggerChrome={isInitialOpenStagger}
               showNewChat={showNewChat}

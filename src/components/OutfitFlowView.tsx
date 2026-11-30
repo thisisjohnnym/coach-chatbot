@@ -51,6 +51,10 @@ export interface OutfitTurnItemProps {
   onFeedback: (turnId: string, vote: "up" | "down") => void;
 }
 
+/** Coach AI copy shared with the typing-mode context strip so both always match. */
+export const OUTFIT_AWAITING_SELFIE_COPY =
+  "Pick a selfie or outfit photo below and I’ll match silhouettes, leather tones, and hardware to your look.";
+
 export const seenOutfitBubbleTurnIds = new Set<string>();
 export const seenOutfitAwaitingTurnIds = new Set<string>();
 export const seenOutfitMatchedTurnIds = new Set<string>();
@@ -198,8 +202,7 @@ export function OutfitTurnItem({
               >
                 <span className="text-micro text-ink-inverse">Coach AI</span>
                 <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
-                  Pick a selfie or outfit photo below and I’ll match silhouettes,
-                  leather tones, and hardware to your look.
+                  {OUTFIT_AWAITING_SELFIE_COPY}
                 </Box>
               </motion.div>
 
