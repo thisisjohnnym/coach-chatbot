@@ -1,7 +1,6 @@
-import { useState } from "react";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "motion/react";
-import type { BagProduct } from "../data/catalog";
+import { BAG_HARDWARE_DETAIL, type BagProduct } from "../data/catalog";
 import {
   blurScaleVariants,
   compareSlotSwapVariants,
@@ -11,7 +10,7 @@ import {
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
 
 /**
- * v2 compare results (audit row 3, variant A): "Diff toggle + shared rows + split verdict".
+ * v2 compare results (audit row 3, variant A, as edited in Figma 2371:14801): shared spec rows + neutral split verdict.
  * Rendered only when IS_V2; v1 keeps the original markup in CompareFlowView.
  */
 
@@ -73,20 +72,30 @@ export function CompareResultsV2({
   onViewBagDetails,
   onFeedback,
 }: CompareResultsV2Props) {
-  const [diffOnly, setDiffOnly] = useState(false);
-
   const slots = [
     { slot: "A" as const, bag: slotA },
     { slot: "B" as const, bag: slotB },
   ];
 
+  const priceGap = slotB.price - slotA.price;
+  const withGap = (bag: BagProduct, gap: number) =>
+    gap > 0 ? `${bag.priceFormatted} (+${formatMoney(gap)})` : bag.priceFormatted;
   const specRows = [
-    { label: "Price", valueA: slotA.priceFormatted, valueB: slotB.priceFormatted },
-    { label: "Style", valueA: slotA.specs.style, valueB: slotB.specs.style },
-    { label: "Size", valueA: slotA.specs.size, valueB: slotB.specs.size },
-    { label: "Carry", valueA: slotA.specs.carry, valueB: slotB.specs.carry },
-    { label: "Best for", valueA: slotA.specs.bestFor, valueB: slotB.specs.bestFor },
-    { label: "Color", valueA: slotA.specs.color, valueB: slotB.specs.color },
+    {
+      label: "Price",
+      valueA: withGap(slotA, -priceGap),
+      valueB: withGap(slotB, priceGap),
+    },
+    {
+      label: "Silhouette & carry",
+      valueA: `${slotA.specs.style} · ${slotA.specs.carry}`,
+      valueB: `${slotB.specs.style} · ${slotB.specs.carry}`,
+    },
+    {
+      label: "Hardware & detail",
+      valueA: BAG_HARDWARE_DETAIL[slotA.id] ?? slotA.specs.color,
+      valueB: BAG_HARDWARE_DETAIL[slotB.id] ?? slotB.specs.color,
+    },
   ];
 
   const verdict = getCompareVerdict(slotA, slotB);
@@ -117,17 +126,17 @@ export function CompareResultsV2({
                   type="button"
                   aria-label={`View details for ${bag.name}`}
                   onClick={() => onViewBagDetails?.(bag)}
-                  className="stack-cell w-full bg-surface rounded-slot overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+                  className="stack-cell w-full bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
                 >
-                  <LayerGrid className="w-full aspect-slot-card bg-surface-muted overflow-hidden shrink-0">
+                  <LayerGrid className="w-full h-100 bg-surface-photo overflow-hidden shrink-0">
                     <img
                       src={bag.image}
                       alt=""
-                      className="stack-cell w-full h-full object-cover"
+                      className="stack-cell w-full h-full object-contain"
                     />
                   </LayerGrid>
-                  <Stack className="p-10 gap-4 bg-surface w-full min-w-0">
-                    <p className="text-caption text-ink truncate m-0">{bag.name}</p>
+                  <Stack className="px-10 pt-8 pb-9 gap-2 bg-surface w-full min-w-0">
+                    <p className="text-caption font-medium text-ink truncate m-0">{bag.name}</p>
                     <p className="text-caption text-ink tabular-nums m-0">
                       {bag.priceFormatted}
                     </p>
@@ -137,14 +146,14 @@ export function CompareResultsV2({
                   type="button"
                   aria-label={`Change ${bag.name} in compare slot`}
                   onClick={() => onOpenPicker(turnId, slot)}
-                  className="stack-cell self-start justify-self-end m-6 h-24 pl-6 pr-8 rounded-pill bg-surface/90 backdrop-blur-subtle border border-border-chip text-ink text-micro tracking-xs flex flex-row items-center gap-3 shadow-bubble press-scale motion-reduce:transition-none"
+                  className="stack-cell self-start justify-self-end m-8 py-5 pl-8 pr-10 rounded-pill bg-surface text-ink text-micro font-medium tracking-xs flex flex-row items-center gap-4 press-scale motion-reduce:transition-none"
                 >
                   <img
                     src="/assets/figma/icon-change-black.svg"
                     alt=""
-                    width={16}
-                    height={16}
-                    className="w-16 h-16 max-w-none"
+                    width={12}
+                    height={12}
+                    className="w-12 h-12 max-w-none"
                   />
                   <span>Change</span>
                 </button>
@@ -154,78 +163,30 @@ export function CompareResultsV2({
         ))}
       </motion.div>
 
-      {/* 3. Shared spec rows with a "Differences only" switch */}
+      {/* 3. Shared spec rows: one label per row, both values beneath */}
       <motion.div
         variants={staggerCardsVariants}
         className="flex flex-col w-full text-ink-sheet"
       >
-        <motion.div
-          variants={blurScaleVariants}
-          className="flex flex-row items-center justify-between gap-10 pb-8 border-b border-border-divider"
-        >
-          <span className="text-body text-ink-sheet">Spec breakdown</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={diffOnly}
-            onClick={() => setDiffOnly((current) => !current)}
-            className="flex flex-row items-center gap-8 text-micro text-ink-sheet-muted tracking-xs press-scale motion-reduce:transition-none"
+        {specRows.map((row) => (
+          <motion.div
+            key={row.label}
+            variants={blurScaleVariants}
+            className="flex flex-col gap-6 pt-8 pb-10 border-b border-border-divider/50"
           >
-            <span>Differences only</span>
-            <LayerGrid
-              className={clsx(
-                "w-36 h-20 p-2 rounded-pill border items-center transition-toggle motion-reduce:transition-none",
-                diffOnly
-                  ? "bg-surface-user border-border-glass"
-                  : "bg-surface-glass border-border-glass",
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={clsx(
-                  "stack-cell w-14 h-14 rounded-pill transition-toggle motion-reduce:transition-none",
-                  diffOnly
-                    ? "bg-ink-user translate-x-16"
-                    : "bg-surface-user translate-x-0",
-                )}
-              />
-            </LayerGrid>
-          </button>
-        </motion.div>
-
-        {specRows.map((row) => {
-          const hidden = diffOnly && row.valueA === row.valueB;
-          return (
-            <motion.div key={row.label} variants={blurScaleVariants}>
-              <div
-                inert={hidden}
-                aria-hidden={hidden}
-                className={clsx(
-                  "disclosure-grid motion-reduce:transition-none",
-                  hidden
-                    ? "disclosure-closed duration-200"
-                    : "disclosure-open duration-300",
-                )}
-              >
-                <div className="min-h-0 overflow-hidden">
-                  <Stack className="py-10 gap-4 border-b border-border-divider">
-                    <span className="text-micro uppercase tracking-items text-ink-sheet-muted">
-                      {row.label}
-                    </span>
-                    <Box className="flex flex-row gap-15 w-full">
-                      <span className="flex-1 min-w-0 text-subhead text-ink-sheet tabular-nums">
-                        {row.valueA}
-                      </span>
-                      <span className="flex-1 min-w-0 text-subhead text-ink-sheet tabular-nums">
-                        {row.valueB}
-                      </span>
-                    </Box>
-                  </Stack>
-                </div>
-              </div>
-            </motion.div>
-          );
-        })}
+            <span className="text-micro font-medium uppercase tracking-items text-ink-sheet-muted">
+              {row.label}
+            </span>
+            <Box className="flex flex-row gap-14 w-full">
+              <span className="flex-1 min-w-0 text-caption text-ink-sheet">
+                {row.valueA}
+              </span>
+              <span className="flex-1 min-w-0 text-caption text-ink-sheet">
+                {row.valueB}
+              </span>
+            </Box>
+          </motion.div>
+        ))}
       </motion.div>
 
       {/* 4. AI verdict + feedback, then the two add-to-bag buttons */}
@@ -235,19 +196,13 @@ export function CompareResultsV2({
       >
         <motion.div
           variants={blurScaleVariants}
-          className="w-full bg-surface-recommend/15 border border-surface-recommend/50 rounded-bubble p-12 flex flex-col gap-8 text-ink-sheet"
+          className="w-full bg-surface-glass border border-border-glass-soft/30 rounded-bubble p-12 flex flex-col gap-6 text-ink-sheet"
         >
-          <Cluster className="gap-6">
-            <span
-              aria-hidden="true"
-              className="size-6 rounded-pill bg-surface-recommend shrink-0"
-            />
-            <span className="text-micro tracking-xs">
-              AI verdict · Which fits you better?
-            </span>
-          </Cluster>
-          <p className="text-caption tracking-xs text-pretty m-0">{verdict.a}</p>
-          <p className="text-caption tracking-xs text-pretty m-0">{verdict.b}</p>
+          <span className="text-caption font-medium tracking-xs">
+            AI Verdict · Which fits you better?
+          </span>
+          <p className="text-micro tracking-xs text-pretty m-0">• {verdict.a}</p>
+          <p className="text-micro tracking-xs text-pretty m-0">• {verdict.b}</p>
           <Cluster className="gap-5">
             <span className="text-micro text-ink-sheet-muted">
               How was my answer?
@@ -309,7 +264,7 @@ export function CompareResultsV2({
                 }
                 onClick={() => onToggleBagItem?.(bag)}
                 className={clsx(
-                  "flex-1 min-w-0 h-40 px-10 rounded-pill border flex flex-row items-center justify-center gap-6 text-caption font-medium tracking-xs shadow-bubble press-scale motion-reduce:transition-none",
+                  "flex-1 min-w-0 h-40 px-10 rounded-pill border flex flex-row items-center justify-center gap-6 text-caption tracking-xs shadow-bubble press-scale motion-reduce:transition-none",
                   isInBag
                     ? "bg-ink text-ink-inverse border-border-glass"
                     : "bg-surface text-ink border-surface",

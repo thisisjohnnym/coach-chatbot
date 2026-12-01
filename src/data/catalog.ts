@@ -181,6 +181,19 @@ export const BAG_CATALOG: BagProduct[] = [
   },
 ];
 
+/** v2 only: "Hardware & detail" line in the compare spec rows. Additive; keyed by BagProduct.id. */
+export const BAG_HARDWARE_DETAIL: Record<string, string> = {
+  "tabby-26": "Signature C brass pushlock",
+  "soft-tabby-20": "Soft C brass pushlock",
+  "juliet-25": "Quilted nappa + detachable charms",
+  "ergo-26": "Horsebit-style belt hardware",
+  "chelsea-30": "Polished brass turnlock",
+  "brooklyn-28": "Brass hardware + zip top",
+  "tabby-chain-19": "Brass C pushlock + detachable chain",
+  "tabby-26-crystal": "Crystal jacquard + brass pushlock",
+  "kisslock-30": "Gold kisslock frame closure",
+};
+
 /** v2 only: short "why it matches" tag + colorway dots shown on in-thread recommendation cards. Additive; keyed by BagProduct.id. */
 export interface BagMatchMeta {
   matchTag: string;

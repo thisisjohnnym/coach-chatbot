@@ -31,6 +31,7 @@
   /* Semantic surfaces */
   --color-surface: #ffffff;
   --color-surface-muted: #f5f4f2;
+  --color-surface-photo: #f0f0f0; /* product photo backdrop in compare header cards (Figma "Bag image" fill) */
   --color-surface-tabs: #333333;
   --color-surface-portrait: #bfb4ab;
   --color-surface-orb: #4b3a2d;
