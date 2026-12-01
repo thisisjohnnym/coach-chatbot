@@ -933,7 +933,8 @@ export function App() {
       );
       submitPrompt(option, {
         replaceThread: false,
-        showUserBubble: hasTurnsBelow,
+        // v2: the picked pill always morphs into a real user bubble
+        showUserBubble: IS_V2 ? true : hasTurnsBelow,
         anchorChoiceGroupKey: `${turnId}:options`,
         fromColdStart: true,
         openingSheetNow: false,

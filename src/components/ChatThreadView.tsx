@@ -17,7 +17,11 @@ import {
 } from "../motion/presets";
 import { IS_V2 } from "../lib/v2";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
-import { V2BagCard, V2FollowUpPills } from "./V2ChatParts";
+import {
+  followUpBubbleMorph,
+  V2BagCard,
+  V2FollowUpPills,
+} from "./V2ChatParts";
 import {
   CompareTurnItem,
   resetSeenCompareTurnIds,
@@ -522,8 +526,9 @@ export function ChatThreadView({
                         seenPromptTurnIds.add(turn.id);
                       }
                     }}
+                    {...followUpBubbleMorph(turn)}
                     initial={
-                      promptAlreadySeen
+                      followUpBubbleMorph(turn) || promptAlreadySeen
                         ? false
                         : {
                             opacity: 0,
@@ -963,8 +968,17 @@ export function ChatThreadView({
                               className="w-full"
                             >
                               <V2FollowUpPills
+                                sourceKey={`${turn.id}:options`}
                                 options={turn.reply.options}
                                 selectedOptions={turn.selectedOptions}
+                                consumedOptions={turns
+                                  .filter(
+                                    (t) =>
+                                      t.showUserBubble &&
+                                      t.anchorChoiceGroupKey ===
+                                        `${turn.id}:options`,
+                                  )
+                                  .map((t) => t.userPrompt)}
                                 onSelect={(opt) =>
                                   onSelectOption(turn.id, opt)
                                 }
@@ -1045,8 +1059,7 @@ export function ChatThreadView({
       <Layer
         className={clsx(
           "z-20 self-end pointer-events-none",
-          // v2: bottom-right, inside the faded scroll edge so it never sits on top of answer text
-          IS_V2 ? "justify-self-end pr-12 pb-6" : "justify-self-center pb-10",
+          "justify-self-center pb-10",
         )}
       >
         <AnimatePresence>
@@ -1059,14 +1072,18 @@ export function ChatThreadView({
               animate="visible"
               exit="exit"
               onClick={handleScrollDownCue}
-              className="pointer-events-auto w-40 h-40 rounded-pill bg-surface-user shadow-scroll-cue flex items-center justify-center press-scale motion-reduce:transition-none"
+              className={clsx(
+                "pointer-events-auto w-40 h-40 rounded-pill shadow-scroll-cue flex items-center justify-center press-scale motion-reduce:transition-none",
+                // v2: always a white circle with the dark arrow, centered, in both themes
+                IS_V2 ? "bg-surface" : "bg-surface-user",
+              )}
             >
               <img
                 src="/assets/figma/icon-arrow-down.svg"
                 alt="Scroll down"
                 width={20}
                 height={20}
-                className="w-20 h-20 icon-sheet-fg"
+                className={clsx("w-20 h-20", !IS_V2 && "icon-sheet-fg")}
               />
             </motion.button>
           )}

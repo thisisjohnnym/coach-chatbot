@@ -21,6 +21,7 @@ import {
 } from "../motion/presets";
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
 import { IS_V2 } from "../lib/v2";
+import { followUpBubbleMorph } from "./V2ChatParts";
 import { CompareResultsV2 } from "./CompareResultsV2";
 
 export type CompareStage =
@@ -287,8 +288,9 @@ export function CompareTurnItem({
               seenCompareBubbleTurnIds.add(turn.id);
             }
           }}
+          {...followUpBubbleMorph(turn)}
           initial={
-            bubbleAlreadySeen
+            followUpBubbleMorph(turn) || bubbleAlreadySeen
               ? false
               : {
                   opacity: 0,

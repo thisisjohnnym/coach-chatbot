@@ -6,6 +6,7 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { IS_V2 } from "../lib/v2";
+import { followUpBubbleMorph } from "./V2ChatParts";
 import { OutfitPhotoSourceSheet } from "./OutfitPhotoSourceSheet";
 import {
   OUTFIT_MATCH_REPLY,
@@ -143,8 +144,9 @@ export function OutfitTurnItem({
               seenOutfitBubbleTurnIds.add(turn.id);
             }
           }}
+          {...followUpBubbleMorph(turn)}
           initial={
-            bubbleAlreadySeen
+            followUpBubbleMorph(turn) || bubbleAlreadySeen
               ? false
               : {
                   opacity: 0,
@@ -292,6 +294,8 @@ export function OutfitTurnItem({
                 </Box>
               </motion.div>
 
+              {/* v2: the "Choose an outfit photo" list below replaces the dashed photo slot */}
+              {!IS_V2 && (
               <motion.div
                 variants={compareSlotRowVariants}
                 className="flex flex-row justify-center w-full pt-4"
@@ -380,12 +384,12 @@ export function OutfitTurnItem({
                   </AnimatePresence>
                 </motion.div>
               </motion.div>
+              )}
               {IS_V2 && (
                 <OutfitPhotoSourceSheet
                   id={sourceSheetId}
-                  open={sourceOpen && !isMatchedReady}
+                  open={!isMatchedReady}
                   sampleImage={OUTFIT_SELFIE_PREVIEW.image}
-                  spacingClassName="pt-16"
                   onTakePhoto={() => cameraInputRef.current?.click()}
                   onChooseFromLibrary={() => libraryInputRef.current?.click()}
                   onTrySample={() => applyLookPhoto(null)}

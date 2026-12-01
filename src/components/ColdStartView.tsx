@@ -13,9 +13,6 @@ import {
 import { Box, Stack } from "../primitives/Layout";
 import { IS_V2 } from "../lib/v2";
 
-// v2: PLP result count shown in the context pill (matches the "172 handbags" canned copy in catalog.ts).
-const V2_PLP_RESULT_COUNT = 172;
-
 // v2: outcome subtitle + title per starter tile (same ids/handlers as COLD_START_ACTIONS).
 const V2_OUTCOME_COPY: Record<StarterAction["id"], { title: string; outcome: string }> = {
   narrow: { title: "Narrow this page", outcome: "Filter by price, color & leather" },
@@ -201,11 +198,6 @@ export function ColdStartView({
           }
           className="cold-start-heading px-10 w-full text-center will-change-transform"
         >
-          {IS_V2 ? (
-            <span className="inline-flex items-center justify-center mb-10 px-10 py-4 rounded-pill bg-surface-glass border border-border-glass-soft text-micro text-ink-sheet-muted tracking-xs">
-              {V2_PLP_RESULT_COUNT} Shoulder Bags · Coach Retail
-            </span>
-          ) : null}
           <h2 className="text-heading text-ink-sheet tracking-sm font-normal text-balance m-0">
             How can I help?
           </h2>

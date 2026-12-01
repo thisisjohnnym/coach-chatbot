@@ -1,8 +1,10 @@
 import clsx from "clsx";
 import { motion } from "motion/react";
 import { BAG_MATCH_META, type BagProduct } from "../data/catalog";
+import { IS_V2 } from "../lib/v2";
 import {
   blurScaleVariants,
+  EASE_PREMIUM,
   staggerCardsVariants,
 } from "../motion/presets";
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
@@ -95,14 +97,50 @@ export function V2BagCard({
   );
 }
 
-/** v2: "Best next steps" — horizontally scrollable compact pill chips. Same data + handler as the v1 option tiles. */
+/**
+ * Shared-element id: a follow-up pill and the user bubble it turns into carry the same id,
+ * so the pill morphs into the bubble. `sourceKey` is the choice group key (`${turnId}:options`).
+ */
+export function followUpMorphId(sourceKey: string, text: string): string {
+  return `follow-up:${sourceKey}:${text}`;
+}
+
+export const FOLLOW_UP_MORPH_TRANSITION = {
+  layout: { duration: 0.5, ease: EASE_PREMIUM },
+} as const;
+
+/**
+ * v2: props that make a user bubble the landing spot of a follow-up pill morph.
+ * Returns undefined for bubbles that did not come from a "Best next steps" pill (and always in v1).
+ */
+export function followUpBubbleMorph(turn: {
+  anchorChoiceGroupKey?: string;
+  userPrompt: string;
+}) {
+  if (!IS_V2 || !turn.anchorChoiceGroupKey?.endsWith(":options")) {
+    return undefined;
+  }
+  return {
+    layoutId: followUpMorphId(turn.anchorChoiceGroupKey, turn.userPrompt),
+    transition: FOLLOW_UP_MORPH_TRANSITION,
+  };
+}
+
+/**
+ * v2: "Best next steps" — stacked pills, all visible at once. Same data + handler as the v1 option tiles.
+ * A picked pill leaves the list once its user bubble exists (`consumedOptions`) and morphs into that bubble.
+ */
 export function V2FollowUpPills({
+  sourceKey,
   options,
   selectedOptions,
+  consumedOptions,
   onSelect,
 }: {
+  sourceKey: string;
   options: string[];
   selectedOptions: string[];
+  consumedOptions: string[];
   onSelect: (option: string) => void;
 }) {
   return (
@@ -110,19 +148,23 @@ export function V2FollowUpPills({
       <span className="text-micro text-ink-sheet-muted">Best next steps</span>
       <motion.div
         variants={staggerCardsVariants}
-        className="flex flex-row gap-6 w-full min-w-0 overflow-x-auto no-scrollbar py-2"
+        className="flex flex-col items-start gap-6 w-full min-w-0 py-2"
       >
-        {options.map((opt) => {
+        {options
+          .filter((opt) => !consumedOptions.includes(opt))
+          .map((opt) => {
           const isSelected = selectedOptions.includes(opt);
           return (
             <motion.button
               key={opt}
+              layoutId={followUpMorphId(sourceKey, opt)}
+              transition={FOLLOW_UP_MORPH_TRANSITION}
               type="button"
               variants={blurScaleVariants}
               aria-pressed={isSelected}
               onClick={() => onSelect(opt)}
               className={clsx(
-                "shrink-0 h-32 pl-8 pr-10 rounded-pill border border-border-glass flex flex-row items-center gap-5 text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
+                "max-w-full min-h-32 py-6 pl-8 pr-10 rounded-pill border border-border-glass flex flex-row items-center gap-5 text-caption tracking-xs text-left press-scale motion-reduce:transition-none",
                 isSelected
                   ? "bg-surface-user text-ink-user"
                   : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
