@@ -17,6 +17,7 @@ import {
 } from "../motion/presets";
 import { IS_V2 } from "../lib/v2";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
+import { ProgressiveBlurEdge } from "./ProgressiveBlurEdge";
 import {
   ASSISTANT_BUBBLE_SHAPE,
   AssistantLabel,
@@ -433,154 +434,117 @@ export function ChatThreadView({
           : "h-full min-h-0 grid-rows-1 overflow-hidden",
       )}
     >
-      <div
-        ref={scrollRef}
-        onScroll={syncScrollMetrics}
+      {/* Mask lives on this wrapper (not the scrollport) so the blur layers fade with the content: no glow step at the edge */}
+      <LayerGrid
         className={clsx(
-          "stack-cell w-full min-w-0 px-12 pt-6",
-          isCompactPreAnswer
-            ? "pb-14 overflow-visible"
-            : clsx(
-                "h-full min-h-0 pb-20 overflow-y-auto sheet-scrollbar",
-                scrollMaskClass,
-              ),
+          "stack-cell w-full min-w-0",
+          !isCompactPreAnswer && "h-full min-h-0 grid-rows-1",
+          !isCompactPreAnswer && scrollMaskClass,
         )}
       >
-        <div ref={contentRef} className="flex flex-col gap-20 w-full min-w-0">
-          {turns.map((turn, turnIdx) => {
-            if (turn.kind === "compare") {
-              return (
-                <div
-                  key={turn.id}
-                  ref={(node) => {
-                    if (node) {
-                      turnElementsRef.current.set(turn.id, node);
-                    } else {
-                      turnElementsRef.current.delete(turn.id);
-                    }
-                  }}
-                  className="w-full min-w-0"
-                >
-                  <CompareTurnItem
-                    turn={turn}
-                    sheetOpenStagger={sheetOpenStagger && turnIdx === 0}
-                    bagIdsInCart={bagIdsInCart}
-                    registerChoiceGroupRef={registerChoiceGroupRef}
-                    onRevealConfirmChoices={handleRevealConfirmChoices}
-                    onOpenPicker={onOpenComparePicker}
-                    onConfirmCompare={onConfirmCompare}
-                    onConfirmSomethingElse={onConfirmCompareSomethingElse}
-                    onCompareFeatures={onCompareFeatures}
-                    onFollowUpSomethingElse={onFollowUpCompareSomethingElse}
-                    onToggleBagItem={onToggleBagItem}
-                    onViewBagDetails={onViewBagDetails}
-                    onFeedback={onFeedback}
-                  />
-                </div>
-              );
-            }
-
-            if (turn.kind === "outfit") {
-              return (
-                <div
-                  key={turn.id}
-                  ref={(node) => {
-                    if (node) {
-                      turnElementsRef.current.set(turn.id, node);
-                    } else {
-                      turnElementsRef.current.delete(turn.id);
-                    }
-                  }}
-                  className="w-full min-w-0"
-                >
-                  <OutfitTurnItem
-                    turn={turn}
-                    sheetOpenStagger={sheetOpenStagger && turnIdx === 0}
-                    registerChoiceGroupRef={registerChoiceGroupRef}
-                    onPickSelfie={onPickSelfie}
-                    onInspectBag={onInspectBag}
-                    bagIdsInCart={bagIdsInCart}
-                    onToggleBagItem={onToggleBagItem}
-                    onSelectOption={onSelectOption}
-                    onFeedback={onFeedback}
-                  />
-                </div>
-              );
-            }
-
-            const promptAlreadySeen = seenPromptTurnIds.has(turn.id);
-            const answerAlreadySeen = seenAnsweredTurnIds.has(turn.id);
-
-            return (
-              <div
-                key={turn.id}
-                ref={(node) => {
-                  if (node) {
-                    turnElementsRef.current.set(turn.id, node);
-                  } else {
-                    turnElementsRef.current.delete(turn.id);
-                  }
-                }}
-                className="flex flex-col gap-16 w-full min-w-0"
-              >
-                {turn.showUserBubble && (
-                  <motion.div
+        <div
+          ref={scrollRef}
+          onScroll={syncScrollMetrics}
+          className={clsx(
+            "stack-cell w-full min-w-0 px-12 pt-6",
+            isCompactPreAnswer
+              ? "pb-14 overflow-visible"
+              : "h-full min-h-0 pb-20 overflow-y-auto sheet-scrollbar",
+          )}
+        >
+          <div ref={contentRef} className="flex flex-col gap-20 w-full min-w-0">
+            {turns.map((turn, turnIdx) => {
+              if (turn.kind === "compare") {
+                return (
+                  <div
+                    key={turn.id}
                     ref={(node) => {
                       if (node) {
-                        seenPromptTurnIds.add(turn.id);
+                        turnElementsRef.current.set(turn.id, node);
+                      } else {
+                        turnElementsRef.current.delete(turn.id);
                       }
                     }}
-                    {...followUpBubbleMorph(turn)}
-                    initial={
-                      followUpBubbleMorph(turn) || promptAlreadySeen
-                        ? false
-                        : {
-                            opacity: 0,
-                            scale: 0.92,
-                            filter: "blur(4px)",
-                            y: 28,
-                          }
-                    }
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                      filter: "blur(0px)",
-                      y: 0,
-                      transition: {
-                        duration: DURATION_ENTER,
-                        delay: sheetOpenStagger && turnIdx === 0 ? 0.22 : 0,
-                        ease: EASE_PREMIUM,
-                      },
-                    }}
-                    exit={blurScaleVariants.exit as TargetAndTransition}
-                    className={clsx("self-end p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210", USER_BUBBLE_SURFACE)}
+                    className="w-full min-w-0"
                   >
-                    <p className={clsx(BUBBLE_TEXT, "tracking-xs text-balance m-0")}>
-                      {turn.userPrompt}
-                    </p>
-                  </motion.div>
-                )}
+                    <CompareTurnItem
+                      turn={turn}
+                      sheetOpenStagger={sheetOpenStagger && turnIdx === 0}
+                      bagIdsInCart={bagIdsInCart}
+                      registerChoiceGroupRef={registerChoiceGroupRef}
+                      onRevealConfirmChoices={handleRevealConfirmChoices}
+                      onOpenPicker={onOpenComparePicker}
+                      onConfirmCompare={onConfirmCompare}
+                      onConfirmSomethingElse={onConfirmCompareSomethingElse}
+                      onCompareFeatures={onCompareFeatures}
+                      onFollowUpSomethingElse={onFollowUpCompareSomethingElse}
+                      onToggleBagItem={onToggleBagItem}
+                      onViewBagDetails={onViewBagDetails}
+                      onFeedback={onFeedback}
+                    />
+                  </div>
+                );
+              }
 
-                <AnimatePresence
-                  mode="wait"
-                  initial={
-                    turn.status === "thinking"
-                      ? !promptAlreadySeen
-                      : !answerAlreadySeen
-                  }
+              if (turn.kind === "outfit") {
+                return (
+                  <div
+                    key={turn.id}
+                    ref={(node) => {
+                      if (node) {
+                        turnElementsRef.current.set(turn.id, node);
+                      } else {
+                        turnElementsRef.current.delete(turn.id);
+                      }
+                    }}
+                    className="w-full min-w-0"
+                  >
+                    <OutfitTurnItem
+                      turn={turn}
+                      sheetOpenStagger={sheetOpenStagger && turnIdx === 0}
+                      registerChoiceGroupRef={registerChoiceGroupRef}
+                      onPickSelfie={onPickSelfie}
+                      onInspectBag={onInspectBag}
+                      bagIdsInCart={bagIdsInCart}
+                      onToggleBagItem={onToggleBagItem}
+                      onSelectOption={onSelectOption}
+                      onFeedback={onFeedback}
+                    />
+                  </div>
+                );
+              }
+
+              const promptAlreadySeen = seenPromptTurnIds.has(turn.id);
+              const answerAlreadySeen = seenAnsweredTurnIds.has(turn.id);
+
+              return (
+                <div
+                  key={turn.id}
+                  ref={(node) => {
+                    if (node) {
+                      turnElementsRef.current.set(turn.id, node);
+                    } else {
+                      turnElementsRef.current.delete(turn.id);
+                    }
+                  }}
+                  className="flex flex-col gap-16 w-full min-w-0"
                 >
-                  {turn.status === "exiting-thinking" ? null : turn.status ===
-                    "thinking" ? (
+                  {turn.showUserBubble && (
                     <motion.div
-                      key="thinking"
+                      ref={(node) => {
+                        if (node) {
+                          seenPromptTurnIds.add(turn.id);
+                        }
+                      }}
+                      {...followUpBubbleMorph(turn)}
                       initial={
-                        promptAlreadySeen
+                        followUpBubbleMorph(turn) || promptAlreadySeen
                           ? false
                           : {
                               opacity: 0,
-                              scale: 0.94,
+                              scale: 0.92,
                               filter: "blur(4px)",
-                              y: 12,
+                              y: 28,
                             }
                       }
                       animate={{
@@ -590,43 +554,85 @@ export function ChatThreadView({
                         y: 0,
                         transition: {
                           duration: DURATION_ENTER,
-                          delay: turn.showUserBubble
-                            ? sheetOpenStagger && turnIdx === 0
-                              ? 0.34
-                              : 0.12
-                            : 0,
+                          delay: sheetOpenStagger && turnIdx === 0 ? 0.22 : 0,
                           ease: EASE_PREMIUM,
                         },
                       }}
                       exit={blurScaleVariants.exit as TargetAndTransition}
-                      className="self-start"
+                      className={clsx("self-end p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210", USER_BUBBLE_SURFACE)}
                     >
-                      <TypingIndicatorPill />
+                    <p className={clsx(BUBBLE_TEXT, "tracking-xs text-balance m-0")}>
+                      {turn.userPrompt}
+                    </p>
                     </motion.div>
-                  ) : turn.status === "answered" && turn.reply ? (
-                    <motion.div
-                      key="answered"
-                      ref={(node) => {
-                        if (node && !seenAnsweredTurnIds.has(turn.id)) {
-                          seenAnsweredTurnIds.add(turn.id);
-                          if (turnIdx > 0 && turnIdx === turns.length - 1) {
-                            scrollTurnIntoView(turn);
-                          }
+                  )}
+
+                  <AnimatePresence
+                    mode="wait"
+                    initial={
+                      turn.status === "thinking"
+                        ? !promptAlreadySeen
+                        : !answerAlreadySeen
+                    }
+                  >
+                    {turn.status === "exiting-thinking" ? null : turn.status ===
+                      "thinking" ? (
+                      <motion.div
+                        key="thinking"
+                        initial={
+                          promptAlreadySeen
+                            ? false
+                            : {
+                                opacity: 0,
+                                scale: 0.94,
+                                filter: "blur(4px)",
+                                y: 12,
+                              }
                         }
-                      }}
-                      variants={staggerAnswerSequenceVariants}
-                      initial={answerAlreadySeen ? false : "hidden"}
-                      animate="visible"
-                      exit="exit"
-                      className="flex flex-col gap-14 w-full min-w-0 items-start"
-                    >
-                      {/* Figma chat 22: Coach AI lead → product carousel → curation → options */}
-                      {turn.reply.leadParagraphs.length > 0 ? (
-                        <>
-                          <motion.div
-                            variants={blurScaleVariants}
-                            className="flex flex-col gap-5 items-start max-w-full min-w-0"
-                          >
+                        animate={{
+                          opacity: 1,
+                          scale: 1,
+                          filter: "blur(0px)",
+                          y: 0,
+                          transition: {
+                            duration: DURATION_ENTER,
+                            delay: turn.showUserBubble
+                              ? sheetOpenStagger && turnIdx === 0
+                                ? 0.34
+                                : 0.12
+                              : 0,
+                            ease: EASE_PREMIUM,
+                          },
+                        }}
+                        exit={blurScaleVariants.exit as TargetAndTransition}
+                        className="self-start"
+                      >
+                        <TypingIndicatorPill />
+                      </motion.div>
+                    ) : turn.status === "answered" && turn.reply ? (
+                      <motion.div
+                        key="answered"
+                        ref={(node) => {
+                          if (node && !seenAnsweredTurnIds.has(turn.id)) {
+                            seenAnsweredTurnIds.add(turn.id);
+                            if (turnIdx > 0 && turnIdx === turns.length - 1) {
+                              scrollTurnIntoView(turn);
+                            }
+                          }
+                        }}
+                        variants={staggerAnswerSequenceVariants}
+                        initial={answerAlreadySeen ? false : "hidden"}
+                        animate="visible"
+                        exit="exit"
+                        className="flex flex-col gap-14 w-full min-w-0 items-start"
+                      >
+                        {/* Figma chat 22: Coach AI lead → product carousel → curation → options */}
+                        {turn.reply.leadParagraphs.length > 0 ? (
+                          <>
+                            <motion.div
+                              variants={blurScaleVariants}
+                              className="flex flex-col gap-5 items-start max-w-full min-w-0"
+                            >
                             <AssistantLabel />
                             <Stack className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble gap-10", ASSISTANT_BUBBLE_SHAPE)}>
                               {turn.reply.leadParagraphs.map(
@@ -635,325 +641,359 @@ export function ChatThreadView({
                                     key={idx}
                                     className={clsx(BUBBLE_TEXT, "text-ink tracking-xs text-pretty m-0")}
                                   >
-                                    {paragraph}
-                                  </p>
-                                ),
-                              )}
-                            </Stack>
-                          </motion.div>
-
-                          {turn.reply.bags && turn.reply.bags.length > 0 && (
-                            <motion.div
-                              variants={staggerCardsVariants}
-                              className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar py-2"
-                            >
-                              {turn.reply.bags.map((bag) => IS_V2 ? (
-                                <V2BagCard
-                                  key={bag.id}
-                                  bag={bag}
-                                  onInspect={onInspectBag}
-                                />
-                              ) : (
-                                <motion.button
-                                  key={bag.id}
-                                  type="button"
-                                  variants={blurScaleVariants}
-                                  onClick={() => onInspectBag?.(bag)}
-                                  className="w-132 shrink-0 bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
-                                >
-                                  <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
-                                    <img
-                                      src={bag.image}
-                                      alt={bag.name}
-                                      className="stack-cell w-full h-176 object-cover"
-                                    />
-                                  </LayerGrid>
-                                  <img
-                                    src="/assets/figma/card-slider-bar.svg"
-                                    alt=""
-                                    className="w-full h-2 object-cover"
-                                  />
-                                  <Stack className="p-10 gap-4 bg-surface w-full">
-                                    <p className="text-caption text-ink truncate m-0">
-                                      {bag.name}
+                                      {paragraph}
                                     </p>
-                                    <p className="text-caption text-ink tabular-nums m-0">
-                                      {bag.priceFormatted}
-                                    </p>
-                                  </Stack>
-                                </motion.button>
-                              ))}
+                                  ),
+                                )}
+                              </Stack>
                             </motion.div>
-                          )}
-                        </>
-                      ) : (
-                        <motion.div
-                          variants={blurScaleVariants}
-                          className="flex flex-col gap-5 w-full min-w-0 items-start"
-                        >
+
+                            {turn.reply.bags && turn.reply.bags.length > 0 && (
+                              <motion.div
+                                variants={staggerCardsVariants}
+                                className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar py-2"
+                              >
+                                {turn.reply.bags.map((bag) => IS_V2 ? (
+                                  <V2BagCard
+                                    key={bag.id}
+                                    bag={bag}
+                                    onInspect={onInspectBag}
+                                  />
+                                ) : (
+                                  <motion.button
+                                    key={bag.id}
+                                    type="button"
+                                    variants={blurScaleVariants}
+                                    onClick={() => onInspectBag?.(bag)}
+                                    className="w-132 shrink-0 bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+                                  >
+                                    <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
+                                      <img
+                                        src={bag.image}
+                                        alt={bag.name}
+                                        className="stack-cell w-full h-176 object-cover"
+                                      />
+                                    </LayerGrid>
+                                    <img
+                                      src="/assets/figma/card-slider-bar.svg"
+                                      alt=""
+                                      className="w-full h-2 object-cover"
+                                    />
+                                    <Stack className="p-10 gap-4 bg-surface w-full">
+                                      <p className="text-caption text-ink truncate m-0">
+                                        {bag.name}
+                                      </p>
+                                      <p className="text-caption text-ink tabular-nums m-0">
+                                        {bag.priceFormatted}
+                                      </p>
+                                    </Stack>
+                                  </motion.button>
+                                ))}
+                              </motion.div>
+                            )}
+                          </>
+                        ) : (
+                          <motion.div
+                            variants={blurScaleVariants}
+                            className="flex flex-col gap-5 w-full min-w-0 items-start"
+                          >
                           <AssistantLabel />
                           {turn.reply.bags && turn.reply.bags.length > 0 && (
-                            <motion.div
-                              variants={staggerCardsVariants}
-                              className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar pb-2"
-                            >
-                              {turn.reply.bags.map((bag) => IS_V2 ? (
-                                <V2BagCard
-                                  key={bag.id}
-                                  bag={bag}
-                                  onInspect={onInspectBag}
-                                />
-                              ) : (
-                                <motion.button
-                                  key={bag.id}
-                                  type="button"
-                                  variants={blurScaleVariants}
-                                  onClick={() => onInspectBag?.(bag)}
-                                  className="w-132 shrink-0 bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
-                                >
-                                  <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
-                                    <img
-                                      src={bag.image}
-                                      alt={bag.name}
-                                      className="stack-cell w-full h-176 object-cover"
-                                    />
-                                  </LayerGrid>
-                                  <img
-                                    src="/assets/figma/card-slider-bar.svg"
-                                    alt=""
-                                    className="w-full h-2 object-cover"
+                              <motion.div
+                                variants={staggerCardsVariants}
+                                className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar pb-2"
+                              >
+                                {turn.reply.bags.map((bag) => IS_V2 ? (
+                                  <V2BagCard
+                                    key={bag.id}
+                                    bag={bag}
+                                    onInspect={onInspectBag}
                                   />
-                                  <Stack className="p-10 gap-4 bg-surface w-full">
-                                    <p className="text-caption text-ink truncate m-0">
-                                      {bag.name}
-                                    </p>
-                                    <p className="text-caption text-ink tabular-nums m-0">
-                                      {bag.priceFormatted}
-                                    </p>
-                                  </Stack>
-                                </motion.button>
-                              ))}
-                            </motion.div>
-                          )}
-                        </motion.div>
-                      )}
+                                ) : (
+                                  <motion.button
+                                    key={bag.id}
+                                    type="button"
+                                    variants={blurScaleVariants}
+                                    onClick={() => onInspectBag?.(bag)}
+                                    className="w-132 shrink-0 bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+                                  >
+                                    <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
+                                      <img
+                                        src={bag.image}
+                                        alt={bag.name}
+                                        className="stack-cell w-full h-176 object-cover"
+                                      />
+                                    </LayerGrid>
+                                    <img
+                                      src="/assets/figma/card-slider-bar.svg"
+                                      alt=""
+                                      className="w-full h-2 object-cover"
+                                    />
+                                    <Stack className="p-10 gap-4 bg-surface w-full">
+                                      <p className="text-caption text-ink truncate m-0">
+                                        {bag.name}
+                                      </p>
+                                      <p className="text-caption text-ink tabular-nums m-0">
+                                        {bag.priceFormatted}
+                                      </p>
+                                    </Stack>
+                                  </motion.button>
+                                ))}
+                              </motion.div>
+                            )}
+                          </motion.div>
+                        )}
 
-                      {turn.reply.ugcClips && turn.reply.ugcClips.length > 0 && (
-                        <motion.div
-                          variants={staggerCardsVariants}
-                          className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar py-2"
-                        >
-                          {turn.reply.ugcClips.map((clip) => (
-                            <motion.button
-                              key={clip.id}
-                              type="button"
-                              variants={blurScaleVariants}
-                              aria-label={`Play ${clip.alt}`}
-                              onClick={() =>
-                                onSelectUgcClip?.(turn.id, clip.id)
-                              }
-                              className="w-132 shrink-0 rounded-card overflow-hidden press-scale motion-reduce:transition-none shadow-bubble"
-                            >
-                              <LayerGrid className="w-full aspect-picker-card bg-surface-muted overflow-hidden">
-                                <img
-                                  src={clip.image}
-                                  alt={clip.alt}
-                                  className="stack-cell w-full h-full object-cover"
-                                />
-                                <img
-                                  src="/assets/figma/icon-play-overlay.svg"
-                                  alt=""
-                                  width={36}
-                                  height={36}
-                                  className="stack-cell self-center justify-self-center w-36 h-36 pointer-events-none"
-                                />
-                                <img
-                                  src="/assets/figma/icon-tiktok.svg"
-                                  alt=""
-                                  width={18}
-                                  height={18}
-                                  className="stack-cell self-start justify-self-end w-18 h-18 m-8 pointer-events-none"
-                                />
-                              </LayerGrid>
-                            </motion.button>
-                          ))}
-                        </motion.div>
-                      )}
+                        {turn.reply.ugcClips && turn.reply.ugcClips.length > 0 && (
+                          <motion.div
+                            variants={staggerCardsVariants}
+                            className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar py-2"
+                          >
+                            {turn.reply.ugcClips.map((clip) => (
+                              <motion.button
+                                key={clip.id}
+                                type="button"
+                                variants={blurScaleVariants}
+                                aria-label={`Play ${clip.alt}`}
+                                onClick={() =>
+                                  onSelectUgcClip?.(turn.id, clip.id)
+                                }
+                                className="w-132 shrink-0 rounded-card overflow-hidden press-scale motion-reduce:transition-none shadow-bubble"
+                              >
+                                <LayerGrid className="w-full aspect-picker-card bg-surface-muted overflow-hidden">
+                                  <img
+                                    src={clip.image}
+                                    alt={clip.alt}
+                                    className="stack-cell w-full h-full object-cover"
+                                  />
+                                  <img
+                                    src="/assets/figma/icon-play-overlay.svg"
+                                    alt=""
+                                    width={36}
+                                    height={36}
+                                    className="stack-cell self-center justify-self-center w-36 h-36 pointer-events-none"
+                                  />
+                                  <img
+                                    src="/assets/figma/icon-tiktok.svg"
+                                    alt=""
+                                    width={18}
+                                    height={18}
+                                    className="stack-cell self-start justify-self-end w-18 h-18 m-8 pointer-events-none"
+                                  />
+                                </LayerGrid>
+                              </motion.button>
+                            ))}
+                          </motion.div>
+                        )}
 
-                      {turn.reply.followUpNote && (
-                        <motion.div
-                          variants={blurScaleVariants}
-                          className="flex flex-col gap-5 items-start max-w-full min-w-0"
-                        >
+                        {turn.reply.followUpNote && (
+                          <motion.div
+                            variants={blurScaleVariants}
+                            className="flex flex-col gap-5 items-start max-w-full min-w-0"
+                          >
                           <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
                             <p className="m-0">{turn.reply.followUpNote}</p>
-                          </Box>
-                        </motion.div>
-                      )}
+                            </Box>
+                          </motion.div>
+                        )}
 
-                      <motion.div
-                        variants={blurScaleVariants}
-                        className="flex flex-col gap-12 items-start max-w-full min-w-0"
-                      >
-                        {turn.reply.featuredBag && (() => {
-                          const featuredBag = turn.reply.featuredBag;
-                          const isFeaturedInBag = bagIdsInCart.includes(
-                            featuredBag.id,
-                          );
+                        <motion.div
+                          variants={blurScaleVariants}
+                          className="flex flex-col gap-12 items-start max-w-full min-w-0"
+                        >
+                          {turn.reply.featuredBag && (() => {
+                            const featuredBag = turn.reply.featuredBag;
+                            const isFeaturedInBag = bagIdsInCart.includes(
+                              featuredBag.id,
+                            );
 
-                          return (
-                            <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble flex flex-col gap-10">
-                              <button
-                                type="button"
-                                onClick={() => onViewBagDetails?.(featuredBag)}
-                                className="w-full flex flex-row items-center gap-10 text-left press-scale motion-reduce:transition-none"
-                              >
-                                <Box className="w-64 h-76 rounded-card bg-surface-muted overflow-hidden image-outline shrink-0">
-                                  <img
-                                    src={featuredBag.image}
-                                    alt={featuredBag.name}
-                                    className="w-64 h-76 object-cover"
-                                  />
-                                </Box>
-                                <Stack className="min-w-0 flex-1 gap-4">
-                                  <p className="text-caption font-medium text-ink line-clamp-2 text-pretty m-0">
-                                    {featuredBag.name}
-                                  </p>
-                                  <p className="text-micro text-ink-muted truncate m-0">
-                                    {featuredBag.specs.color} ·{" "}
-                                    {featuredBag.specs.size}
-                                  </p>
-                                  <p className="text-caption font-medium text-ink tabular-nums m-0">
-                                    {featuredBag.priceFormatted}
-                                  </p>
-                                </Stack>
-                              </button>
-
-                              <Box className="flex flex-row gap-8 w-full">
-                                <button
-                                  type="button"
-                                  aria-pressed={isFeaturedInBag}
-                                  aria-label={
-                                    isFeaturedInBag
-                                      ? `Remove ${featuredBag.shortName} from bag`
-                                      : `Add ${featuredBag.shortName} to bag`
-                                  }
-                                  onClick={() => onToggleBagItem?.(featuredBag)}
-                                  className={clsx(
-                                    "flex-1 min-w-0 h-40 px-10 rounded-pill flex flex-row items-center justify-center gap-5 text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
-                                    isFeaturedInBag
-                                      ? "bg-ink-charcoal text-ink-inverse"
-                                      : "bg-ink text-ink-inverse",
-                                  )}
-                                >
-                                  <LayerGrid className="w-15 h-15 place-items-center shrink-0">
-                                    <AnimatePresence mode="wait" initial={false}>
-                                      {isFeaturedInBag ? (
-                                        <motion.img
-                                          key="added-check"
-                                          variants={contextualIconVariants}
-                                          initial="hidden"
-                                          animate="visible"
-                                          exit="exit"
-                                          src="/assets/figma/icon-check-white.svg"
-                                          alt=""
-                                          width={15}
-                                          height={15}
-                                          className="stack-cell w-15 h-15"
-                                        />
-                                      ) : (
-                                        <motion.img
-                                          key="bag-icon"
-                                          variants={contextualIconVariants}
-                                          initial="hidden"
-                                          animate="visible"
-                                          exit="exit"
-                                          src="/assets/figma/icon-bag-white.svg"
-                                          alt=""
-                                          width={15}
-                                          height={15}
-                                          className="stack-cell w-15 h-15"
-                                        />
-                                      )}
-                                    </AnimatePresence>
-                                  </LayerGrid>
-                                  <span>
-                                    {isFeaturedInBag ? "Added" : "Add to bag"}
-                                  </span>
-                                </button>
-
+                            return (
+                              <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble flex flex-col gap-10">
                                 <button
                                   type="button"
                                   onClick={() => onViewBagDetails?.(featuredBag)}
-                                  className="flex-1 min-w-0 h-40 px-10 rounded-pill bg-surface text-ink border border-border-chip hover:bg-surface-muted flex flex-row items-center justify-center text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none"
+                                  className="w-full flex flex-row items-center gap-10 text-left press-scale motion-reduce:transition-none"
                                 >
-                                  View details
+                                  <Box className="w-64 h-76 rounded-card bg-surface-muted overflow-hidden image-outline shrink-0">
+                                    <img
+                                      src={featuredBag.image}
+                                      alt={featuredBag.name}
+                                      className="w-64 h-76 object-cover"
+                                    />
+                                  </Box>
+                                  <Stack className="min-w-0 flex-1 gap-4">
+                                    <p className="text-caption font-medium text-ink line-clamp-2 text-pretty m-0">
+                                      {featuredBag.name}
+                                    </p>
+                                    <p className="text-micro text-ink-muted truncate m-0">
+                                      {featuredBag.specs.color} ·{" "}
+                                      {featuredBag.specs.size}
+                                    </p>
+                                    <p className="text-caption font-medium text-ink tabular-nums m-0">
+                                      {featuredBag.priceFormatted}
+                                    </p>
+                                  </Stack>
                                 </button>
+
+                                <Box className="flex flex-row gap-8 w-full">
+                                  <button
+                                    type="button"
+                                    aria-pressed={isFeaturedInBag}
+                                    aria-label={
+                                      isFeaturedInBag
+                                        ? `Remove ${featuredBag.shortName} from bag`
+                                        : `Add ${featuredBag.shortName} to bag`
+                                    }
+                                    onClick={() => onToggleBagItem?.(featuredBag)}
+                                    className={clsx(
+                                      "flex-1 min-w-0 h-40 px-10 rounded-pill flex flex-row items-center justify-center gap-5 text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
+                                      isFeaturedInBag
+                                        ? "bg-ink-charcoal text-ink-inverse"
+                                        : "bg-ink text-ink-inverse",
+                                    )}
+                                  >
+                                    <LayerGrid className="w-15 h-15 place-items-center shrink-0">
+                                      <AnimatePresence mode="wait" initial={false}>
+                                        {isFeaturedInBag ? (
+                                          <motion.img
+                                            key="added-check"
+                                            variants={contextualIconVariants}
+                                            initial="hidden"
+                                            animate="visible"
+                                            exit="exit"
+                                            src="/assets/figma/icon-check-white.svg"
+                                            alt=""
+                                            width={15}
+                                            height={15}
+                                            className="stack-cell w-15 h-15"
+                                          />
+                                        ) : (
+                                          <motion.img
+                                            key="bag-icon"
+                                            variants={contextualIconVariants}
+                                            initial="hidden"
+                                            animate="visible"
+                                            exit="exit"
+                                            src="/assets/figma/icon-bag-white.svg"
+                                            alt=""
+                                            width={15}
+                                            height={15}
+                                            className="stack-cell w-15 h-15"
+                                          />
+                                        )}
+                                      </AnimatePresence>
+                                    </LayerGrid>
+                                    <span>
+                                      {isFeaturedInBag ? "Added" : "Add to bag"}
+                                    </span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => onViewBagDetails?.(featuredBag)}
+                                    className="flex-1 min-w-0 h-40 px-10 rounded-pill bg-surface text-ink border border-border-chip hover:bg-surface-muted flex flex-row items-center justify-center text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none"
+                                  >
+                                    View details
+                                  </button>
+                                </Box>
                               </Box>
-                            </Box>
-                          );
-                        })()}
+                            );
+                          })()}
 
-                        <Cluster className="gap-5 pt-2">
-                          <span className="text-micro text-ink-sheet">
-                            How was my answer?
-                          </span>
-                          <Cluster>
-                            <button
-                              type="button"
-                              aria-label="Helpful answer"
-                              aria-pressed={turn.feedback === "up"}
-                              onClick={() => onFeedback(turn.id, "up")}
-                              className={clsx(
-                                IS_V2 ? "w-28 h-28" : "w-34 h-34",
-                                "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
-                                turn.feedback === "up"
-                                  ? "bg-surface-active"
-                                  : "hover:bg-surface-glass",
-                              )}
-                            >
-                              <img
-                                src="/assets/figma/icon-thumb-up.svg"
-                                alt=""
-                                width={24}
-                                height={24}
+                          <Cluster className="gap-5 pt-2">
+                            <span className="text-micro text-ink-sheet">
+                              How was my answer?
+                            </span>
+                            <Cluster>
+                              <button
+                                type="button"
+                                aria-label="Helpful answer"
+                                aria-pressed={turn.feedback === "up"}
+                                onClick={() => onFeedback(turn.id, "up")}
                                 className={clsx(
-                                  IS_V2 ? "w-18 h-18" : "w-24 h-24",
-                                  "icon-sheet-fg",
+                                  IS_V2 ? "w-28 h-28" : "w-34 h-34",
+                                  "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                                  turn.feedback === "up"
+                                    ? "bg-surface-active"
+                                    : "hover:bg-surface-glass",
                                 )}
-                              />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label="Unhelpful answer"
-                              aria-pressed={turn.feedback === "down"}
-                              onClick={() => onFeedback(turn.id, "down")}
-                              className={clsx(
-                                IS_V2 ? "w-28 h-28" : "w-34 h-34",
-                                "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
-                                turn.feedback === "down"
-                                  ? "bg-surface-active"
-                                  : "hover:bg-surface-glass",
-                              )}
-                            >
-                              <img
-                                src="/assets/figma/icon-thumb-down.svg"
-                                alt=""
-                                width={24}
-                                height={24}
+                              >
+                                <img
+                                  src="/assets/figma/icon-thumb-up.svg"
+                                  alt=""
+                                  width={24}
+                                  height={24}
+                                  className={clsx(
+                                    IS_V2 ? "w-18 h-18" : "w-24 h-24",
+                                    "icon-sheet-fg",
+                                  )}
+                                />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label="Unhelpful answer"
+                                aria-pressed={turn.feedback === "down"}
+                                onClick={() => onFeedback(turn.id, "down")}
                                 className={clsx(
-                                  IS_V2 ? "w-18 h-18" : "w-24 h-24",
-                                  "icon-sheet-fg",
+                                  IS_V2 ? "w-28 h-28" : "w-34 h-34",
+                                  "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                                  turn.feedback === "down"
+                                    ? "bg-surface-active"
+                                    : "hover:bg-surface-glass",
                                 )}
-                              />
-                            </button>
+                              >
+                                <img
+                                  src="/assets/figma/icon-thumb-down.svg"
+                                  alt=""
+                                  width={24}
+                                  height={24}
+                                  className={clsx(
+                                    IS_V2 ? "w-18 h-18" : "w-24 h-24",
+                                    "icon-sheet-fg",
+                                  )}
+                                />
+                              </button>
+                            </Cluster>
                           </Cluster>
-                        </Cluster>
-                      </motion.div>
+                        </motion.div>
 
-                      {IS_V2 &&
-                        turn.reply.options &&
-                        turn.reply.options.length > 0 && (
+                        {IS_V2 &&
+                          turn.reply.options &&
+                          turn.reply.options.length > 0 && (
+                            <div
+                              ref={(node) =>
+                                registerChoiceGroupRef(`${turn.id}:options`, node)
+                              }
+                              className="w-full"
+                            >
+                              <motion.div
+                                key="best-next-steps"
+                                variants={blurScaleVariants}
+                                initial={answerAlreadySeen ? false : "hidden"}
+                                animate="visible"
+                                className="w-full"
+                              >
+                                <V2FollowUpPills
+                                  sourceKey={`${turn.id}:options`}
+                                  options={turn.reply.options}
+                                  selectedOptions={turn.selectedOptions}
+                                  consumedOptions={turns
+                                    .filter(
+                                      (t) =>
+                                        t.showUserBubble &&
+                                        t.anchorChoiceGroupKey ===
+                                          `${turn.id}:options`,
+                                    )
+                                    .map((t) => t.userPrompt)}
+                                  onSelect={(opt) =>
+                                    onSelectOption(turn.id, opt)
+                                  }
+                                />
+                              </motion.div>
+                            </div>
+                          )}
+
+                        {!IS_V2 && turn.reply.options && turn.reply.options.length > 0 && (
                           <div
                             ref={(node) =>
                               registerChoiceGroupRef(`${turn.id}:options`, node)
@@ -961,100 +1001,74 @@ export function ChatThreadView({
                             className="w-full"
                           >
                             <motion.div
-                              key="best-next-steps"
+                              key="pick-an-option"
                               variants={blurScaleVariants}
                               initial={answerAlreadySeen ? false : "hidden"}
                               animate="visible"
-                              className="w-full"
+                              className="w-full flex flex-col items-center gap-10 pt-4"
                             >
-                              <V2FollowUpPills
-                                sourceKey={`${turn.id}:options`}
-                                options={turn.reply.options}
-                                selectedOptions={turn.selectedOptions}
-                                consumedOptions={turns
-                                  .filter(
-                                    (t) =>
-                                      t.showUserBubble &&
-                                      t.anchorChoiceGroupKey ===
-                                        `${turn.id}:options`,
-                                  )
-                                  .map((t) => t.userPrompt)}
-                                onSelect={(opt) =>
-                                  onSelectOption(turn.id, opt)
-                                }
-                              />
+                              <motion.div
+                                variants={staggerCardsVariants}
+                                className="flex flex-row gap-10 w-full items-stretch"
+                              >
+                                {turn.reply.options.map((opt) => {
+                                  const isSelected =
+                                    turn.selectedOptions.includes(opt);
+                                  return (
+                                    <motion.button
+                                      key={opt}
+                                      type="button"
+                                      variants={blurScaleVariants}
+                                      aria-pressed={isSelected}
+                                      onClick={() =>
+                                        onSelectOption(turn.id, opt)
+                                      }
+                                      className={clsx(
+                                        "flex-1 min-w-0 p-10 min-h-112 rounded-tile border border-border-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
+                                        isSelected
+                                          ? "bg-surface-user text-ink-user"
+                                          : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
+                                      )}
+                                    >
+                                      <img
+                                        src="/assets/figma/icon-ai-white.svg"
+                                        alt=""
+                                        width={20}
+                                        height={20}
+                                        className={clsx(
+                                          "w-20 h-20 shrink-0 motion-reduce:transition-none",
+                                          isSelected ? "icon-user-fg scale-105" : "icon-sheet-fg",
+                                        )}
+                                      />
+                                      <span className="text-caption tracking-xs leading-tight text-pretty break-words">
+                                        {opt}
+                                      </span>
+                                    </motion.button>
+                                  );
+                                })}
+                              </motion.div>
+                              <span className="text-micro text-ink-sheet text-center">
+                                Pick an option to keep chatting
+                              </span>
                             </motion.div>
                           </div>
                         )}
-
-                      {!IS_V2 && turn.reply.options && turn.reply.options.length > 0 && (
-                        <div
-                          ref={(node) =>
-                            registerChoiceGroupRef(`${turn.id}:options`, node)
-                          }
-                          className="w-full"
-                        >
-                          <motion.div
-                            key="pick-an-option"
-                            variants={blurScaleVariants}
-                            initial={answerAlreadySeen ? false : "hidden"}
-                            animate="visible"
-                            className="w-full flex flex-col items-center gap-10 pt-4"
-                          >
-                            <motion.div
-                              variants={staggerCardsVariants}
-                              className="flex flex-row gap-10 w-full items-stretch"
-                            >
-                              {turn.reply.options.map((opt) => {
-                                const isSelected =
-                                  turn.selectedOptions.includes(opt);
-                                return (
-                                  <motion.button
-                                    key={opt}
-                                    type="button"
-                                    variants={blurScaleVariants}
-                                    aria-pressed={isSelected}
-                                    onClick={() =>
-                                      onSelectOption(turn.id, opt)
-                                    }
-                                    className={clsx(
-                                      "flex-1 min-w-0 p-10 min-h-112 rounded-tile border border-border-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
-                                      isSelected
-                                        ? "bg-surface-user text-ink-user"
-                                        : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
-                                    )}
-                                  >
-                                    <img
-                                      src="/assets/figma/icon-ai-white.svg"
-                                      alt=""
-                                      width={20}
-                                      height={20}
-                                      className={clsx(
-                                        "w-20 h-20 shrink-0 motion-reduce:transition-none",
-                                        isSelected ? "icon-user-fg scale-105" : "icon-sheet-fg",
-                                      )}
-                                    />
-                                    <span className="text-caption tracking-xs leading-tight text-pretty break-words">
-                                      {opt}
-                                    </span>
-                                  </motion.button>
-                                );
-                              })}
-                            </motion.div>
-                            <span className="text-micro text-ink-sheet text-center">
-                              Pick an option to keep chatting
-                            </span>
-                          </motion.div>
-                        </div>
-                      )}
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
-              </div>
-            );
-          })}
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+
+        {!isCompactPreAnswer && (
+          <>
+            <ProgressiveBlurEdge position="top" visible={hasTopEdge} />
+            <ProgressiveBlurEdge position="bottom" visible={hasBottomEdge} />
+          </>
+        )}
+      </LayerGrid>
 
       <Layer
         className={clsx(

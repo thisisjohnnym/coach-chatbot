@@ -7,34 +7,47 @@ export interface ProgressiveBlurEdgeProps {
   className?: string;
 }
 
+const BLUR_LAYER_CLASSES = [
+  "progressive-blur-layer-1",
+  "progressive-blur-layer-2",
+  "progressive-blur-layer-3",
+  "progressive-blur-layer-4",
+  "progressive-blur-layer-5",
+] as const;
+
 /**
- * Seam-hide for the chat scroller only (sibling of the scrollport in ChatThreadView).
- * Softens content where it meets the header / input dock — not sheet chrome.
+ * True progressive blur for the chat scroller edges (sibling of the scrollport in ChatThreadView).
  *
- * Paired with `scroll-mask-*` on the scroller (opacity feather). This layer only
- * adds a short sheet-tinted fade. Chrome turns stacked `backdrop-filter` seams into
- * milky bars inside rounded `overflow:hidden` sheet ancestors, so blur stays off here.
+ * Five stacked backdrop-blur layers (1 → 2 → 4 → 8 → 16px), each with its own overlapping
+ * eased mask, so sharpness ramps smoothly instead of one blur being faded in with opacity.
+ * Blur is strongest at the scroller edge (under the header / above the input dock).
+ *
+ * Paired with `scroll-mask-*` on the scroller (eased opacity feather), which lets the
+ * strongest-blur band dissolve into the sheet instead of ending in a hard edge.
  */
 export function ProgressiveBlurEdge({
   position,
   visible,
   className,
 }: ProgressiveBlurEdgeProps) {
-  const alignClass = position === "top" ? "self-start" : "self-end";
-  const fadeClass =
-    position === "top" ? "scroll-edge-fade-top" : "scroll-edge-fade-bottom";
+  const isTop = position === "top";
 
   return (
     <LayerGrid
       aria-hidden="true"
       className={clsx(
-        "stack-cell z-10 w-full h-36 pointer-events-none transition-opacity duration-500 motion-reduce:transition-none",
-        alignClass,
+        "stack-cell z-10 w-full pointer-events-none transition-opacity duration-300 ease-out motion-reduce:transition-none",
+        isTop ? "self-start h-32 progressive-blur-top" : "self-end h-36 progressive-blur-bottom",
         visible ? "opacity-100" : "opacity-0",
         className,
       )}
     >
-      <Layer className={clsx("w-full h-full pointer-events-none", fadeClass)} />
+      {BLUR_LAYER_CLASSES.map((layerClass) => (
+        <Layer
+          key={layerClass}
+          className={clsx("progressive-blur-layer w-full h-full", layerClass)}
+        />
+      ))}
     </LayerGrid>
   );
 }

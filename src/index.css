@@ -368,33 +368,65 @@ html[data-theme-switching] *::after {
   }
 }
 
-/* Soft opacity feather at scroll edges — seam-hides content under header / above input dock */
+/*
+ * Soft opacity feather at scroll edges — seam-hides content under header / above input dock.
+ * Smoothstep (ease-in-out) stops instead of a linear ramp, so the fade has no visible start/end kink.
+ * Paired with <ProgressiveBlurEdge /> for the blur ramp.
+ */
 @utility scroll-mask-bottom {
   -webkit-mask-image: linear-gradient(
     to bottom,
     #000000 0%,
-    #000000 calc(100% - 36px),
-    transparent 100%
+    rgba(0, 0, 0, 1) calc(100% - 36px),
+    rgba(0, 0, 0, 0.957) calc(100% - 31.5px),
+    rgba(0, 0, 0, 0.844) calc(100% - 27px),
+    rgba(0, 0, 0, 0.684) calc(100% - 22.5px),
+    rgba(0, 0, 0, 0.5) calc(100% - 18px),
+    rgba(0, 0, 0, 0.316) calc(100% - 13.5px),
+    rgba(0, 0, 0, 0.156) calc(100% - 9px),
+    rgba(0, 0, 0, 0.043) calc(100% - 4.5px),
+    rgba(0, 0, 0, 0) 100%
   );
   mask-image: linear-gradient(
     to bottom,
     #000000 0%,
-    #000000 calc(100% - 36px),
-    transparent 100%
+    rgba(0, 0, 0, 1) calc(100% - 36px),
+    rgba(0, 0, 0, 0.957) calc(100% - 31.5px),
+    rgba(0, 0, 0, 0.844) calc(100% - 27px),
+    rgba(0, 0, 0, 0.684) calc(100% - 22.5px),
+    rgba(0, 0, 0, 0.5) calc(100% - 18px),
+    rgba(0, 0, 0, 0.316) calc(100% - 13.5px),
+    rgba(0, 0, 0, 0.156) calc(100% - 9px),
+    rgba(0, 0, 0, 0.043) calc(100% - 4.5px),
+    rgba(0, 0, 0, 0) 100%
   );
 }
 
 @utility scroll-mask-top {
   -webkit-mask-image: linear-gradient(
     to bottom,
-    transparent 0%,
-    #000000 32px,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.043) 4px,
+    rgba(0, 0, 0, 0.156) 8px,
+    rgba(0, 0, 0, 0.316) 12px,
+    rgba(0, 0, 0, 0.5) 16px,
+    rgba(0, 0, 0, 0.684) 20px,
+    rgba(0, 0, 0, 0.844) 24px,
+    rgba(0, 0, 0, 0.957) 28px,
+    rgba(0, 0, 0, 1) 32px,
     #000000 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    transparent 0%,
-    #000000 32px,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.043) 4px,
+    rgba(0, 0, 0, 0.156) 8px,
+    rgba(0, 0, 0, 0.316) 12px,
+    rgba(0, 0, 0, 0.5) 16px,
+    rgba(0, 0, 0, 0.684) 20px,
+    rgba(0, 0, 0, 0.844) 24px,
+    rgba(0, 0, 0, 0.957) 28px,
+    rgba(0, 0, 0, 1) 32px,
     #000000 100%
   );
 }
@@ -402,18 +434,105 @@ html[data-theme-switching] *::after {
 @utility scroll-mask-both {
   -webkit-mask-image: linear-gradient(
     to bottom,
-    transparent 0%,
-    #000000 32px,
-    #000000 calc(100% - 36px),
-    transparent 100%
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.043) 4px,
+    rgba(0, 0, 0, 0.156) 8px,
+    rgba(0, 0, 0, 0.316) 12px,
+    rgba(0, 0, 0, 0.5) 16px,
+    rgba(0, 0, 0, 0.684) 20px,
+    rgba(0, 0, 0, 0.844) 24px,
+    rgba(0, 0, 0, 0.957) 28px,
+    rgba(0, 0, 0, 1) 32px,
+    rgba(0, 0, 0, 1) calc(100% - 36px),
+    rgba(0, 0, 0, 0.957) calc(100% - 31.5px),
+    rgba(0, 0, 0, 0.844) calc(100% - 27px),
+    rgba(0, 0, 0, 0.684) calc(100% - 22.5px),
+    rgba(0, 0, 0, 0.5) calc(100% - 18px),
+    rgba(0, 0, 0, 0.316) calc(100% - 13.5px),
+    rgba(0, 0, 0, 0.156) calc(100% - 9px),
+    rgba(0, 0, 0, 0.043) calc(100% - 4.5px),
+    rgba(0, 0, 0, 0) 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    transparent 0%,
-    #000000 32px,
-    #000000 calc(100% - 36px),
-    transparent 100%
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0.043) 4px,
+    rgba(0, 0, 0, 0.156) 8px,
+    rgba(0, 0, 0, 0.316) 12px,
+    rgba(0, 0, 0, 0.5) 16px,
+    rgba(0, 0, 0, 0.684) 20px,
+    rgba(0, 0, 0, 0.844) 24px,
+    rgba(0, 0, 0, 0.957) 28px,
+    rgba(0, 0, 0, 1) 32px,
+    rgba(0, 0, 0, 1) calc(100% - 36px),
+    rgba(0, 0, 0, 0.957) calc(100% - 31.5px),
+    rgba(0, 0, 0, 0.844) calc(100% - 27px),
+    rgba(0, 0, 0, 0.684) calc(100% - 22.5px),
+    rgba(0, 0, 0, 0.5) calc(100% - 18px),
+    rgba(0, 0, 0, 0.316) calc(100% - 13.5px),
+    rgba(0, 0, 0, 0.156) calc(100% - 9px),
+    rgba(0, 0, 0, 0.043) calc(100% - 4.5px),
+    rgba(0, 0, 0, 0) 100%
   );
+}
+
+/*
+ * True progressive blur (stacked layers, blur doubles per layer, overlapping eased masks).
+ * Markup: <div class="progressive-blur-top|bottom"> + 5 empty child divs.
+ * --progressive-blur-dir points toward the STRONG-blur edge (the edge of the scroller).
+ * Both prefixed and unprefixed props are required for Safari.
+ */
+@utility progressive-blur-top {
+  --progressive-blur-dir: to top;
+}
+
+@utility progressive-blur-bottom {
+  --progressive-blur-dir: to bottom;
+}
+
+@utility progressive-blur-layer {
+  grid-area: stack;
+  pointer-events: none;
+}
+
+
+@utility progressive-blur-layer-1 {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 12.5%, rgba(0, 0, 0, 1) 37.5%, rgba(0, 0, 0, 0) 50%);
+  mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 12.5%, rgba(0, 0, 0, 1) 37.5%, rgba(0, 0, 0, 0) 50%);
+}
+
+
+@utility progressive-blur-layer-2 {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 12.5%, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0) 62.5%);
+  mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 12.5%, rgba(0, 0, 0, 1) 25%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 0) 62.5%);
+}
+
+
+@utility progressive-blur-layer-3 {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 1) 37.5%, rgba(0, 0, 0, 1) 62.5%, rgba(0, 0, 0, 0) 75%);
+  mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 1) 37.5%, rgba(0, 0, 0, 1) 62.5%, rgba(0, 0, 0, 0) 75%);
+}
+
+
+@utility progressive-blur-layer-4 {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 37.5%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 0) 87.5%);
+  mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 37.5%, rgba(0, 0, 0, 1) 50%, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 0) 87.5%);
+}
+
+
+@utility progressive-blur-layer-5 {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 62.5%, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 1) 100%);
+  mask-image: linear-gradient(var(--progressive-blur-dir), rgba(0, 0, 0, 0) 62.5%, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 1) 100%);
 }
 
 @utility name-fade-right {
