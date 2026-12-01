@@ -20,6 +20,8 @@ import {
   upwardCraftedBubbleVariants,
 } from "../motion/presets";
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
+import { IS_V2 } from "../lib/v2";
+import { CompareResultsV2 } from "./CompareResultsV2";
 
 export type CompareStage =
   | "loading"
@@ -525,6 +527,21 @@ export function CompareTurnItem({
                     </Box>
                   </motion.div>
 
+                  {IS_V2 ? (
+                    <CompareResultsV2
+                      turnId={turn.id}
+                      slotA={slotA}
+                      slotB={slotB}
+                      feedback={turn.feedback}
+                      bagIdsInCart={bagIdsInCart}
+                      followUpQuestion={COMPARE_FOLLOW_UP_QUESTION}
+                      onOpenPicker={onOpenPicker}
+                      onToggleBagItem={onToggleBagItem}
+                      onViewBagDetails={onViewBagDetails}
+                      onFeedback={onFeedback}
+                    />
+                  ) : (
+                  <>
                   {/* 2. Side-by-Side Product Cards */}
                   <motion.div
                     variants={staggerCardsVariants}
@@ -799,6 +816,8 @@ export function CompareTurnItem({
                       </Cluster>
                     </motion.div>
                   </motion.div>
+                  </>
+                  )}
 
                   {/* 5. Option Tiles */}
                   <motion.div

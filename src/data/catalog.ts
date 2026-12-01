@@ -181,6 +181,63 @@ export const BAG_CATALOG: BagProduct[] = [
   },
 ];
 
+/** v2 only: short "why it matches" tag + colorway dots shown on in-thread recommendation cards. Additive; keyed by BagProduct.id. */
+export interface BagMatchMeta {
+  matchTag: string;
+  /** Colorway dot fills (data values, not design tokens) */
+  swatches: string[];
+  /** Extra colorways not shown as dots, rendered as "+N" */
+  moreColors?: number;
+}
+
+export const BAG_MATCH_META: Record<string, BagMatchMeta> = {
+  "tabby-26": {
+    matchTag: "Iconic C clasp",
+    swatches: ["#111111", "#b08d57", "#8c5a3c", "#d8c7ae"],
+    moreColors: 3,
+  },
+  "soft-tabby-20": {
+    matchTag: "Soft & compact",
+    swatches: ["#b9794a", "#111111", "#d8c7ae"],
+    moreColors: 2,
+  },
+  "juliet-25": {
+    matchTag: "Bold charms",
+    swatches: ["#111111", "#7a1f2b", "#d8c7ae", "#6e7f6a"],
+    moreColors: 3,
+  },
+  "ergo-26": {
+    matchTag: "90s heritage",
+    swatches: ["#8a6b4a", "#111111", "#3b4a63"],
+    moreColors: 1,
+  },
+  "chelsea-30": {
+    matchTag: "Desk to dinner",
+    swatches: ["#5a1a24", "#111111", "#8a6b4a"],
+    moreColors: 2,
+  },
+  "brooklyn-28": {
+    matchTag: "Everyday carry",
+    swatches: ["#6b1a2a", "#111111", "#c9b8a0"],
+    moreColors: 2,
+  },
+  "tabby-chain-19": {
+    matchTag: "Hands-free chain",
+    swatches: ["#111111", "#b08d57"],
+    moreColors: 3,
+  },
+  "tabby-26-crystal": {
+    matchTag: "Crystal shimmer",
+    swatches: ["#c9c4d4", "#111111"],
+    moreColors: 1,
+  },
+  "kisslock-30": {
+    matchTag: "Vintage frame",
+    swatches: ["#5a1a24", "#111111", "#b08d57"],
+    moreColors: 2,
+  },
+};
+
 export const DEFAULT_RECENT_COMPARE_BAGS: [BagProduct, BagProduct] = [
   BAG_CATALOG[0], // Tabby Shoulder Bag 26 ($475)
   BAG_CATALOG[6], // Tabby Chain Crossbody 19 ($295)

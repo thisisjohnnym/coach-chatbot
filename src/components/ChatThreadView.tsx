@@ -15,7 +15,9 @@ import {
   staggerAnswerSequenceVariants,
   staggerCardsVariants,
 } from "../motion/presets";
+import { IS_V2 } from "../lib/v2";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
+import { V2BagCard, V2FollowUpPills } from "./V2ChatParts";
 import {
   CompareTurnItem,
   resetSeenCompareTurnIds,
@@ -489,6 +491,8 @@ export function ChatThreadView({
                     registerChoiceGroupRef={registerChoiceGroupRef}
                     onPickSelfie={onPickSelfie}
                     onInspectBag={onInspectBag}
+                    bagIdsInCart={bagIdsInCart}
+                    onToggleBagItem={onToggleBagItem}
                     onSelectOption={onSelectOption}
                     onFeedback={onFeedback}
                   />
@@ -636,7 +640,13 @@ export function ChatThreadView({
                               variants={staggerCardsVariants}
                               className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar py-2"
                             >
-                              {turn.reply.bags.map((bag) => (
+                              {turn.reply.bags.map((bag) => IS_V2 ? (
+                                <V2BagCard
+                                  key={bag.id}
+                                  bag={bag}
+                                  onInspect={onInspectBag}
+                                />
+                              ) : (
                                 <motion.button
                                   key={bag.id}
                                   type="button"
@@ -682,7 +692,13 @@ export function ChatThreadView({
                               variants={staggerCardsVariants}
                               className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar pb-2"
                             >
-                              {turn.reply.bags.map((bag) => (
+                              {turn.reply.bags.map((bag) => IS_V2 ? (
+                                <V2BagCard
+                                  key={bag.id}
+                                  bag={bag}
+                                  onInspect={onInspectBag}
+                                />
+                              ) : (
                                 <motion.button
                                   key={bag.id}
                                   type="button"
@@ -884,7 +900,8 @@ export function ChatThreadView({
                               aria-pressed={turn.feedback === "up"}
                               onClick={() => onFeedback(turn.id, "up")}
                               className={clsx(
-                                "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                                IS_V2 ? "w-28 h-28" : "w-34 h-34",
+                                "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                                 turn.feedback === "up"
                                   ? "bg-surface-active"
                                   : "hover:bg-surface-glass",
@@ -895,7 +912,10 @@ export function ChatThreadView({
                                 alt=""
                                 width={24}
                                 height={24}
-                                className="w-24 h-24 icon-sheet-fg"
+                                className={clsx(
+                                  IS_V2 ? "w-18 h-18" : "w-24 h-24",
+                                  "icon-sheet-fg",
+                                )}
                               />
                             </button>
                             <button
@@ -904,7 +924,8 @@ export function ChatThreadView({
                               aria-pressed={turn.feedback === "down"}
                               onClick={() => onFeedback(turn.id, "down")}
                               className={clsx(
-                                "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                                IS_V2 ? "w-28 h-28" : "w-34 h-34",
+                                "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
                                 turn.feedback === "down"
                                   ? "bg-surface-active"
                                   : "hover:bg-surface-glass",
@@ -915,14 +936,44 @@ export function ChatThreadView({
                                 alt=""
                                 width={24}
                                 height={24}
-                                className="w-24 h-24 icon-sheet-fg"
+                                className={clsx(
+                                  IS_V2 ? "w-18 h-18" : "w-24 h-24",
+                                  "icon-sheet-fg",
+                                )}
                               />
                             </button>
                           </Cluster>
                         </Cluster>
                       </motion.div>
 
-                      {turn.reply.options && turn.reply.options.length > 0 && (
+                      {IS_V2 &&
+                        turn.reply.options &&
+                        turn.reply.options.length > 0 && (
+                          <div
+                            ref={(node) =>
+                              registerChoiceGroupRef(`${turn.id}:options`, node)
+                            }
+                            className="w-full"
+                          >
+                            <motion.div
+                              key="best-next-steps"
+                              variants={blurScaleVariants}
+                              initial={answerAlreadySeen ? false : "hidden"}
+                              animate="visible"
+                              className="w-full"
+                            >
+                              <V2FollowUpPills
+                                options={turn.reply.options}
+                                selectedOptions={turn.selectedOptions}
+                                onSelect={(opt) =>
+                                  onSelectOption(turn.id, opt)
+                                }
+                              />
+                            </motion.div>
+                          </div>
+                        )}
+
+                      {!IS_V2 && turn.reply.options && turn.reply.options.length > 0 && (
                         <div
                           ref={(node) =>
                             registerChoiceGroupRef(`${turn.id}:options`, node)
@@ -991,7 +1042,13 @@ export function ChatThreadView({
         </div>
       </div>
 
-      <Layer className="z-20 self-end justify-self-center pb-10 pointer-events-none">
+      <Layer
+        className={clsx(
+          "z-20 self-end pointer-events-none",
+          // v2: bottom-right, inside the faded scroll edge so it never sits on top of answer text
+          IS_V2 ? "justify-self-end pr-12 pb-6" : "justify-self-center pb-10",
+        )}
+      >
         <AnimatePresence>
           {hasBottomEdge && (
             <motion.button

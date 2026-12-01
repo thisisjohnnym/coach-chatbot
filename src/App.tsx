@@ -24,6 +24,7 @@ import {
   type StarterAction,
 } from "./data/catalog";
 import { Box, Layer, LayerGrid } from "./primitives/Layout";
+import { IS_V2 } from "./lib/v2";
 import {
   COLD_START_EXIT_DURATION,
   COLD_START_SETTLE_MS,
@@ -1028,7 +1029,7 @@ export function App() {
               : { ...t, slotB: bag };
           })
         );
-      }, EXIT_SETTLE_MS);
+      }, IS_V2 ? 0 : EXIT_SETTLE_MS);
     },
     [pickerTarget, scheduleTimer]
   );

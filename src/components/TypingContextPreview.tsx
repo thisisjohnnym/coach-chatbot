@@ -1,4 +1,6 @@
+import clsx from "clsx";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { IS_V2 } from "../lib/v2";
 import { OUTFIT_MATCH_REPLY, OUTFIT_SELFIE_PREVIEW } from "../data/catalog";
 import {
   EASE_PREMIUM,
@@ -17,11 +19,20 @@ import { OUTFIT_AWAITING_SELFIE_COPY } from "./OutfitFlowView";
  */
 export type TypingContext =
   | { kind: "title" }
-  | { kind: "assistant"; paragraphs: string[] }
+  | { kind: "assistant"; paragraphs: string[]; /** v2 only: the prior user question shown above the snippet */ userText?: string }
   | { kind: "user-text"; text: string }
   | { kind: "user-image"; src: string; alt: string };
 
+/** v2: attach the user's question to an assistant context so the strip can show both. */
 function describeTurn(turn: ThreadTurn): TypingContext | null {
+  const base = describeTurnBase(turn);
+  if (IS_V2 && base?.kind === "assistant" && turn.showUserBubble && turn.userPrompt) {
+    return { ...base, userText: turn.userPrompt };
+  }
+  return base;
+}
+
+function describeTurnBase(turn: ThreadTurn): TypingContext | null {
   const userBubble: TypingContext | null =
     turn.showUserBubble && turn.userPrompt
       ? { kind: "user-text", text: turn.userPrompt }
@@ -97,7 +108,7 @@ function getContextSignature(context: TypingContext): string {
     case "title":
       return "title";
     case "assistant":
-      return `assistant:${context.paragraphs.join("|")}`;
+      return `assistant:${context.userText ?? ""}:${context.paragraphs.join("|")}`;
     case "user-text":
       return `user-text:${context.text}`;
     case "user-image":
@@ -161,7 +172,20 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
                   : "h-146 overflow-hidden items-end scroll-mask-bottom"
               }
             >
-              {context.kind === "assistant" ? (
+              {context.kind === "assistant" && IS_V2 && context.userText ? (
+                // v2: prior question on top (user tokens), assistant answer as a muted one-line snippet below
+                <Stack className="w-296 max-w-full shrink-0 gap-8 items-stretch">
+                  <p className="self-end shrink-0 bg-surface-user text-ink-user p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0">
+                    {context.userText}
+                  </p>
+                  <Stack className="gap-5 items-start min-w-0 w-full">
+                    <span className="text-micro text-ink-sheet-muted">Coach AI</span>
+                    <p className="w-full bg-surface p-8 rounded-bubble text-caption text-ink-muted tracking-xs truncate m-0">
+                      {context.paragraphs[0]}
+                    </p>
+                  </Stack>
+                </Stack>
+              ) : context.kind === "assistant" ? (
                 <Stack className="w-296 max-w-full shrink-0 bg-surface p-8 rounded-bubble gap-15 text-caption text-ink tracking-xs text-balance">
                   {context.paragraphs.map((paragraph) => (
                     <p key={paragraph} className="m-0">
@@ -170,7 +194,13 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
                   ))}
                 </Stack>
               ) : (
-                <p className="shrink-0 bg-surface text-ink p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0">
+                <p
+                  className={clsx(
+                    "shrink-0 p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0",
+                    // v2: the prior user message uses the user bubble tokens so it stays legible in both themes
+                    IS_V2 ? "bg-surface-user text-ink-user" : "bg-surface text-ink",
+                  )}
+                >
                   {context.text}
                 </p>
               )}

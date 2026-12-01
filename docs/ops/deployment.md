@@ -100,6 +100,25 @@ Use when deploying uncommitted local work for a quick preview or when triggering
 
 ---
 
+## 4b. Shipping a redesign side by side (`/v2`)
+
+One repo, one Vercel project, one build. The redesign lives behind a path switch:
+
+- `https://coach-chatbot.vercel.app/` → current experience (unchanged)
+- `https://coach-chatbot.vercel.app/v2` → redesign (audit-selected variants)
+
+How it works:
+
+1. `src/lib/v2.ts` exports `IS_V2` (true only when the URL path starts with `/v2`).
+2. Every redesign change is wrapped in `IS_V2 ? new : old`, so `/` can never change by accident.
+3. `vercel.json` rewrites `/v2` and `/v2/*` to `index.html` (this is a single-page app).
+4. Work happens on branch `feat/v2`. Each push gets its own Vercel preview URL (`/v2` on that preview shows the redesign). Merge to `main` to publish `/v2` on the production URL.
+5. When the redesign is approved: delete the `IS_V2` branches and keep the new code (or flip the default), then remove the rewrites.
+
+Note: `/2` (and `?v=2`) is the older "stories" variant. It is unrelated to `/v2`.
+
+---
+
 ## 5. Verification, Logs & Rollback
 
 ```bash

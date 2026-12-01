@@ -14,6 +14,8 @@ import {
   pickerGridVariants,
 } from "../motion/presets";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
+import { IS_V2 } from "../lib/v2";
+import { ProductPickerSheetV2 } from "./ProductPickerSheetV2";
 
 export interface ProductPickerModalProps {
   slot?: "A" | "B";
@@ -77,7 +79,16 @@ function getCuratedPickerItems(
   return items;
 }
 
-export function ProductPickerModal({
+/** v2 swaps in the AI-filtered picker sheet; v1 keeps the original modal untouched. */
+export function ProductPickerModal(props: ProductPickerModalProps) {
+  return IS_V2 ? (
+    <ProductPickerSheetV2 {...props} />
+  ) : (
+    <ProductPickerModalLegacy {...props} />
+  );
+}
+
+function ProductPickerModalLegacy({
   excludeBagId,
   recentBags,
   onPickBag,

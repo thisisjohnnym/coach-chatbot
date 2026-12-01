@@ -8,6 +8,14 @@
     {
       "source": "/2",
       "destination": "/index.html"
+    },
+    {
+      "source": "/v2",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/v2/:path*",
+      "destination": "/index.html"
     }
   ]
 }

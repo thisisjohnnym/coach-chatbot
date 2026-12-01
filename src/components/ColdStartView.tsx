@@ -11,6 +11,18 @@ import {
   staggerGridVariants,
 } from "../motion/presets";
 import { Box, Stack } from "../primitives/Layout";
+import { IS_V2 } from "../lib/v2";
+
+// v2: PLP result count shown in the context pill (matches the "172 handbags" canned copy in catalog.ts).
+const V2_PLP_RESULT_COUNT = 172;
+
+// v2: outcome subtitle + title per starter tile (same ids/handlers as COLD_START_ACTIONS).
+const V2_OUTCOME_COPY: Record<StarterAction["id"], { title: string; outcome: string }> = {
+  narrow: { title: "Narrow this page", outcome: "Filter by price, color & leather" },
+  outfit: { title: "Match to my outfit", outcome: "Upload a look for curated picks" },
+  compare: { title: "Compare two bags", outcome: "Side-by-side specs & AI verdict" },
+  gift: { title: "Find a gift or style", outcome: "Tell me who & what occasion" },
+};
 
 export interface ColdStartViewProps {
   selectedStarterId: StarterAction["id"] | null;
@@ -98,9 +110,20 @@ export function ColdStartView({
           height={20}
           className="w-20 h-20 shrink-0 icon-sheet-fg"
         />
-        <span className="text-body tracking-xs text-balance break-words">
-          {action.label}
-        </span>
+        {IS_V2 ? (
+          <span className="flex flex-col gap-2 min-w-0 w-full">
+            <span className="text-body font-medium tracking-xs text-balance break-words">
+              {V2_OUTCOME_COPY[action.id].title}
+            </span>
+            <span className="text-caption text-ink-sheet-muted tracking-xs break-words">
+              {V2_OUTCOME_COPY[action.id].outcome}
+            </span>
+          </span>
+        ) : (
+          <span className="text-body tracking-xs text-balance break-words">
+            {action.label}
+          </span>
+        )}
       </motion.button>
     );
   };
@@ -178,6 +201,11 @@ export function ColdStartView({
           }
           className="cold-start-heading px-10 w-full text-center will-change-transform"
         >
+          {IS_V2 ? (
+            <span className="inline-flex items-center justify-center mb-10 px-10 py-4 rounded-pill bg-surface-glass border border-border-glass-soft text-micro text-ink-sheet-muted tracking-xs">
+              {V2_PLP_RESULT_COUNT} Shoulder Bags · Coach Retail
+            </span>
+          ) : null}
           <h2 className="text-heading text-ink-sheet tracking-sm font-normal text-balance m-0">
             How can I help?
           </h2>

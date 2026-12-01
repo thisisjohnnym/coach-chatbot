@@ -8,6 +8,7 @@ import {
 } from "react";
 import clsx from "clsx";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
+import { IS_V2 } from "../lib/v2";
 
 export interface ChatInputDockProps {
   value: string;
@@ -35,7 +36,11 @@ export function ChatInputDock({
   const fallbackRef = useRef<HTMLTextAreaElement | null>(null);
   const resolvedRef = inputRef ?? fallbackRef;
   const hasPrompt = value.trim().length > 0;
-  const placeholderCopy = isFollowUp ? "Ask a follow up" : "Ask our AI a question";
+  const placeholderCopy = isFollowUp
+    ? "Ask a follow up"
+    : IS_V2
+      ? "Ask Coach AI anything…"
+      : "Ask our AI a question";
 
   useLayoutEffect(() => {
     const el = resolvedRef.current;
