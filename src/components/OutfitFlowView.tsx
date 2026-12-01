@@ -6,7 +6,13 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { IS_V2 } from "../lib/v2";
-import { followUpBubbleMorph } from "./V2ChatParts";
+import {
+  ASSISTANT_BUBBLE_SHAPE,
+  AssistantLabel,
+  BUBBLE_TEXT,
+  followUpBubbleMorph,
+  USER_BUBBLE_SURFACE,
+} from "./V2ChatParts";
 import { OutfitPhotoSourceSheet } from "./OutfitPhotoSourceSheet";
 import {
   OUTFIT_MATCH_REPLY,
@@ -167,7 +173,7 @@ export function OutfitTurnItem({
             },
           }}
           exit={upwardCraftedBubbleVariants.exit as TargetAndTransition}
-          className="self-end bg-surface-user text-ink-user p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble flex flex-row items-center gap-6"
+          className={clsx("self-end p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 flex flex-row items-center gap-6", USER_BUBBLE_SURFACE)}
         >
           {turn.userPrompt === OUTFIT_STARTER_PROMPT && (
             <img
@@ -179,13 +185,10 @@ export function OutfitTurnItem({
               alt=""
               width={14}
               height={14}
-              className={clsx(
-                "w-14 h-14 shrink-0",
-                IS_V2 ? "icon-user-fg" : "icon-sheet-fg",
-              )}
+              className="w-14 h-14 shrink-0 icon-sheet-fg"
             />
           )}
-          <span className="text-caption tracking-xs text-balance">
+          <span className={clsx(BUBBLE_TEXT, "tracking-xs text-balance")}>
             {turn.userPrompt}
           </span>
         </motion.div>
@@ -228,8 +231,8 @@ export function OutfitTurnItem({
             exit={blurScaleVariants.exit as TargetAndTransition}
             className="self-start flex flex-col gap-5 items-start"
           >
-            <span className="text-micro text-ink-sheet">Coach AI</span>
-            <Box className="w-212 max-w-full bg-surface p-8 rounded-bubble shadow-bubble text-caption text-ink tracking-xs">
+            <AssistantLabel />
+            <Box className={clsx("w-212 max-w-full bg-surface p-8 shadow-bubble text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
               Loading tools
             </Box>
             <Box
@@ -288,8 +291,8 @@ export function OutfitTurnItem({
                   IS_V2 && "mb-16",
                 )}
               >
-                <span className="text-micro text-ink-sheet">Coach AI</span>
-                <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
+                <AssistantLabel />
+                <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
                   {OUTFIT_AWAITING_SELFIE_COPY}
                 </Box>
               </motion.div>
@@ -500,11 +503,9 @@ export function OutfitTurnItem({
                       variants={blurScaleVariants}
                       className="flex flex-col gap-5 w-full min-w-0 items-start"
                     >
-                      <span className="text-micro text-ink-sheet">
-                        {IS_V2 ? "AI Styling Note" : "Coach AI"}
-                      </span>
+                      <AssistantLabel label={IS_V2 ? "AI Styling Note" : "Coach AI"} />
                       {IS_V2 && (
-                        <Box className="w-296 max-w-full mb-9 bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
+                        <Box className={clsx("w-296 max-w-full mb-9 bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
                           {V2_STYLING_NOTE}
                         </Box>
                       )}

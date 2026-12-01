@@ -8,6 +8,7 @@ import {
   staggerCardsVariants,
 } from "../motion/presets";
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
+import { ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT } from "./V2ChatParts";
 
 /**
  * v2 compare results (audit row 3, variant A, as edited in Figma 2371:14801): shared spec rows + neutral split verdict.
@@ -299,7 +300,7 @@ export function CompareResultsV2({
         </motion.div>
 
         <motion.div variants={blurScaleVariants} className="w-full">
-          <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
+          <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
             {followUpQuestion}
           </Box>
         </motion.div>

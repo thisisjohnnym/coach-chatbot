@@ -9,6 +9,48 @@ import {
 } from "../motion/presets";
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
 
+/** Coach AI text bubble corners. v2 mirrors the user bubble: sharp corner on the speaker's side (top-left). */
+export const ASSISTANT_BUBBLE_SHAPE = IS_V2
+  ? "rounded-tl-sharp rounded-tr-bubble rounded-br-bubble rounded-bl-bubble"
+  : "rounded-bubble";
+
+/** User bubble fill. v2 uses quiet glass so it reads apart from the white Coach AI bubbles and product cards. */
+export const USER_BUBBLE_SURFACE = IS_V2
+  ? "bg-surface-glass text-ink-sheet border border-border-glass-soft"
+  : "bg-surface-user text-ink-user shadow-bubble";
+
+/** Body text inside user and Coach AI bubbles. v2 reads at 14px. */
+export const BUBBLE_TEXT = IS_V2 ? "text-body" : "text-caption";
+
+/** Speaker label above a Coach AI turn. v2 adds the Coach mark and a 12px Medium label. */
+export function AssistantLabel({
+  label = "Coach AI",
+  muted = false,
+}: {
+  label?: string;
+  muted?: boolean;
+}) {
+  if (!IS_V2) {
+    return (
+      <span className={clsx("text-micro", muted ? "text-ink-sheet-muted" : "text-ink-sheet")}>
+        {label}
+      </span>
+    );
+  }
+  return (
+    <Cluster className={clsx("gap-5", muted && "opacity-60")}>
+      <img
+        src="/assets/figma/icon-ai-white.svg"
+        alt=""
+        width={14}
+        height={14}
+        className="w-14 h-14 shrink-0 icon-sheet-fg motion-reduce:transition-none"
+      />
+      <span className="text-caption font-medium text-ink-sheet tracking-xs">{label}</span>
+    </Cluster>
+  );
+}
+
 /** v2: small "why it matches" pill that sits above a recommendation card. */
 export function MatchTagPill({ label }: { label: string }) {
   return (
@@ -166,7 +208,7 @@ export function V2FollowUpPills({
               className={clsx(
                 "max-w-full min-h-32 py-6 pl-8 pr-10 rounded-pill border border-border-glass flex flex-row items-center gap-5 text-caption tracking-xs text-left press-scale motion-reduce:transition-none",
                 isSelected
-                  ? "bg-surface-user text-ink-user"
+                  ? "bg-surface-glass text-ink-sheet"
                   : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
               )}
             >
@@ -175,10 +217,7 @@ export function V2FollowUpPills({
                 alt=""
                 width={14}
                 height={14}
-                className={clsx(
-                  "w-14 h-14 shrink-0 motion-reduce:transition-none",
-                  isSelected ? "icon-user-fg" : "icon-sheet-fg",
-                )}
+                className="w-14 h-14 shrink-0 icon-sheet-fg motion-reduce:transition-none"
               />
               <span>{opt}</span>
             </motion.button>

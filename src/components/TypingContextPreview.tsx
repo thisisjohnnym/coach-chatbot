@@ -9,6 +9,7 @@ import {
   TYPING_CONTEXT_TITLE_HEIGHT,
 } from "../motion/presets";
 import { Stack } from "../primitives/Layout";
+import { ASSISTANT_BUBBLE_SHAPE, AssistantLabel, USER_BUBBLE_SURFACE } from "./V2ChatParts";
 import { COMPARE_FOLLOW_UP_QUESTION, getCompareSelectingCopy } from "./CompareFlowView";
 import type { ThreadTurn } from "./ChatThreadView";
 import { OUTFIT_AWAITING_SELFIE_COPY } from "./OutfitFlowView";
@@ -175,12 +176,12 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
               {context.kind === "assistant" && IS_V2 && context.userText ? (
                 // v2: prior question on top (user tokens), assistant answer as a muted one-line snippet below
                 <Stack className="w-296 max-w-full shrink-0 gap-8 items-stretch">
-                  <p className="self-end shrink-0 bg-surface-user text-ink-user p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0">
+                  <p className={clsx("self-end shrink-0 p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0", USER_BUBBLE_SURFACE)}>
                     {context.userText}
                   </p>
                   <Stack className="gap-5 items-start min-w-0 w-full">
-                    <span className="text-micro text-ink-sheet-muted">Coach AI</span>
-                    <p className="w-full bg-surface p-8 rounded-bubble text-caption text-ink-muted tracking-xs truncate m-0">
+                    <AssistantLabel muted />
+                    <p className={clsx("w-full bg-surface p-8 text-caption text-ink-muted tracking-xs truncate m-0", ASSISTANT_BUBBLE_SHAPE)}>
                       {context.paragraphs[0]}
                     </p>
                   </Stack>
@@ -198,7 +199,7 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
                   className={clsx(
                     "shrink-0 p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0",
                     // v2: the prior user message uses the user bubble tokens so it stays legible in both themes
-                    IS_V2 ? "bg-surface-user text-ink-user" : "bg-surface text-ink",
+                    IS_V2 ? USER_BUBBLE_SURFACE : "bg-surface text-ink",
                   )}
                 >
                   {context.text}

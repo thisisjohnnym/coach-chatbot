@@ -18,7 +18,11 @@ import {
 import { IS_V2 } from "../lib/v2";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
 import {
+  ASSISTANT_BUBBLE_SHAPE,
+  AssistantLabel,
+  BUBBLE_TEXT,
   followUpBubbleMorph,
+  USER_BUBBLE_SURFACE,
   V2BagCard,
   V2FollowUpPills,
 } from "./V2ChatParts";
@@ -97,7 +101,7 @@ export function resetSeenChatTurnIds() {
 function TypingIndicatorPill() {
   return (
     <Stack className="gap-5 items-start">
-      <span className="text-micro text-ink-sheet">Coach AI</span>
+      <AssistantLabel />
       <Box
         role="status"
         aria-label="Coach AI is typing"
@@ -549,9 +553,9 @@ export function ChatThreadView({
                       },
                     }}
                     exit={blurScaleVariants.exit as TargetAndTransition}
-                    className="self-end bg-surface-user text-ink-user p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 shadow-bubble"
+                    className={clsx("self-end p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210", USER_BUBBLE_SURFACE)}
                   >
-                    <p className="text-caption tracking-xs text-balance m-0">
+                    <p className={clsx(BUBBLE_TEXT, "tracking-xs text-balance m-0")}>
                       {turn.userPrompt}
                     </p>
                   </motion.div>
@@ -623,15 +627,13 @@ export function ChatThreadView({
                             variants={blurScaleVariants}
                             className="flex flex-col gap-5 items-start max-w-full min-w-0"
                           >
-                            <span className="text-micro text-ink-sheet">
-                              Coach AI
-                            </span>
-                            <Stack className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble gap-10">
+                            <AssistantLabel />
+                            <Stack className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble gap-10", ASSISTANT_BUBBLE_SHAPE)}>
                               {turn.reply.leadParagraphs.map(
                                 (paragraph, idx) => (
                                   <p
                                     key={idx}
-                                    className="text-caption text-ink tracking-xs text-pretty m-0"
+                                    className={clsx(BUBBLE_TEXT, "text-ink tracking-xs text-pretty m-0")}
                                   >
                                     {paragraph}
                                   </p>
@@ -689,9 +691,7 @@ export function ChatThreadView({
                           variants={blurScaleVariants}
                           className="flex flex-col gap-5 w-full min-w-0 items-start"
                         >
-                          <span className="text-micro text-ink-sheet">
-                            Coach AI
-                          </span>
+                          <AssistantLabel />
                           {turn.reply.bags && turn.reply.bags.length > 0 && (
                             <motion.div
                               variants={staggerCardsVariants}
@@ -785,7 +785,7 @@ export function ChatThreadView({
                           variants={blurScaleVariants}
                           className="flex flex-col gap-5 items-start max-w-full min-w-0"
                         >
-                          <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble text-caption text-ink tracking-xs text-pretty">
+                          <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
                             <p className="m-0">{turn.reply.followUpNote}</p>
                           </Box>
                         </motion.div>
