@@ -369,6 +369,55 @@ html[data-theme-switching] *::after {
 }
 
 /*
+ * v2 "Best next steps" pill hint: one continuous diagonal light band, from the top-left corner
+ * of the first pill to the bottom-right corner of the last pill. Each pill sets its own band
+ * start and end (--pill-sweep-from / --pill-sweep-to, measured in JS) so all pills share one line.
+ * The band is linear, so the motion is steady across pills. Outside its range the band is
+ * transparent, so it is gone once the animation ends (no fill, so nothing holds the last frame).
+ */
+@property --pill-sweep-band {
+  syntax: "<percentage>";
+  initial-value: 200%;
+  inherits: false;
+}
+
+@keyframes pill-light-sweep {
+  from {
+    --pill-sweep-band: var(--pill-sweep-from);
+  }
+  to {
+    --pill-sweep-band: var(--pill-sweep-to);
+  }
+}
+
+@utility pill-light-sweep {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    /* Theme sheet ink at low strength, so the band stays subtle on both light and dark sheets. */
+    background-image: linear-gradient(
+      135deg,
+      transparent calc(var(--pill-sweep-band) - 10%),
+      color-mix(in srgb, var(--color-ink-sheet) 40%, transparent) var(--pill-sweep-band),
+      transparent calc(var(--pill-sweep-band) + 10%)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    /* Starts after a short lead; linear timing keeps the band continuous across pills. */
+    animation: pill-light-sweep 1800ms linear 500ms 1;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+/*
  * Soft opacity feather at scroll edges — seam-hides content under header / above input dock.
  * Smoothstep (ease-in-out) stops instead of a linear ramp, so the fade has no visible start/end kink.
  * Paired with <ProgressiveBlurEdge /> for the blur ramp.

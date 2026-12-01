@@ -7,6 +7,7 @@ import {
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { IS_V2 } from "../lib/v2";
 import {
+  ASSISTANT_BUBBLE_SHADOW,
   ASSISTANT_BUBBLE_SHAPE,
   AssistantLabel,
   BUBBLE_TEXT,
@@ -232,7 +233,7 @@ export function OutfitTurnItem({
             className="self-start flex flex-col gap-5 items-start"
           >
             <AssistantLabel />
-            <Box className={clsx("w-212 max-w-full bg-surface p-8 shadow-bubble text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+            <Box className={clsx("w-212 max-w-full bg-surface p-8 text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
               Loading tools
             </Box>
             <Box
@@ -292,7 +293,7 @@ export function OutfitTurnItem({
                 )}
               >
                 <AssistantLabel />
-                <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+                <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                   {OUTFIT_AWAITING_SELFIE_COPY}
                 </Box>
               </motion.div>
@@ -505,7 +506,7 @@ export function OutfitTurnItem({
                     >
                       <AssistantLabel label={IS_V2 ? "AI Styling Note" : "Coach AI"} />
                       {IS_V2 && (
-                        <Box className={clsx("w-296 max-w-full mb-9 bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+                        <Box className={clsx("w-296 max-w-full mb-9 bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                           {V2_STYLING_NOTE}
                         </Box>
                       )}

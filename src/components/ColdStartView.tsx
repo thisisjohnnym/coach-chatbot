@@ -126,7 +126,7 @@ export function ColdStartView({
   };
 
   return (
-    <Stack className="h-full min-h-0 justify-end cold-start-shell px-20 gap-10 w-full min-w-0 overflow-visible">
+    <Stack className="h-full min-h-0 justify-center cold-start-shell px-20 gap-10 w-full min-w-0 overflow-visible">
       <motion.div
         initial={false}
         animate={

@@ -300,7 +300,7 @@ export function CompareResultsV2({
         </motion.div>
 
         <motion.div variants={blurScaleVariants} className="w-full">
-          <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+          <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
             {followUpQuestion}
           </Box>
         </motion.div>

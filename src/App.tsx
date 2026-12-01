@@ -62,10 +62,11 @@ interface ActivePickerTarget {
   slot: "A" | "B";
 }
 
-const COLD_START_STAGE_HEIGHT = 320;
-const PRE_ANSWER_STAGE_HEIGHT = 176;
-// +20.5% stage height over the original 488px Figma frame so more chat content fits while remaining phone-safe via viewport clamping
-const THREAD_STAGE_HEIGHT = 588;
+// One resting sheet height for every state (welcome, waiting, answer) so the top edge never jumps.
+// Figma "Chat sheet height" Row 3 Variant B: 740pt sheet on a 930pt screen (~80%).
+const SHEET_HEIGHT_RATIO = 0.8;
+// Header (72px) + dock (~97px, more with the iOS safe area) that sit around the stage.
+const SHEET_HEADER_AND_DOCK_HEIGHT = 169;
 const MIN_STAGE_HEIGHT = 180;
 // Reserves header (~61px) + dock (~97–123px w/ iOS safe area) + >=44px top scrim tap target
 const SHEET_CHROME_AND_SCRIM_RESERVE = 228;
@@ -280,26 +281,10 @@ export function App() {
     };
   }, [sheetOpen, shouldShowRecoveryPill]);
 
-  const firstTurn = turns[0];
-  const isFirstTurnPreAnswer =
-    turns.length === 1 &&
-    Boolean(firstTurn) &&
-    ((firstTurn.kind === "chat" && firstTurn.status !== "answered") ||
-      (firstTurn.kind === "compare" &&
-        (firstTurn.stage === "loading" || firstTurn.stage === "exiting-loading")) ||
-      (firstTurn.kind === "outfit" &&
-        (firstTurn.stage === "loading" || firstTurn.stage === "exiting-loading")));
-
   const showNewChat = activeView === "thread" && !isTypingFocused;
 
   const rawStageHeight =
-    activeView === "cold-start" ||
-    activeView === "exiting-cold-start" ||
-    activeView === "transitioning-reset"
-      ? COLD_START_STAGE_HEIGHT
-      : isFirstTurnPreAnswer && !enteredFromColdStart
-      ? PRE_ANSWER_STAGE_HEIGHT
-      : THREAD_STAGE_HEIGHT;
+    Math.round(viewportHeight * SHEET_HEIGHT_RATIO) - SHEET_HEADER_AND_DOCK_HEIGHT;
 
   const availableStageHeight = Math.max(
     MIN_STAGE_HEIGHT,
@@ -1077,7 +1062,8 @@ export function App() {
       );
       submitPrompt("Help me with something else", {
         replaceThread: false,
-        showUserBubble: hasContentBelow,
+        // v2: the picked pill always morphs into a real user bubble
+        showUserBubble: IS_V2 ? true : hasContentBelow,
         anchorChoiceGroupKey: `${turnId}:confirm`,
         fromColdStart: true,
       });
@@ -1110,7 +1096,8 @@ export function App() {
       );
       submitPrompt("Compare features", {
         replaceThread: false,
-        showUserBubble: hasTurnsBelow,
+        // v2: the picked pill always morphs into a real user bubble
+        showUserBubble: IS_V2 ? true : hasTurnsBelow,
         anchorChoiceGroupKey: `${turnId}:followup`,
         fromColdStart: true,
       });
@@ -1147,7 +1134,8 @@ export function App() {
       );
       submitPrompt(HOW_TO_WEAR_PROMPT, {
         replaceThread: false,
-        showUserBubble: hasTurnsBelow,
+        // v2: the picked pill always morphs into a real user bubble
+        showUserBubble: IS_V2 ? true : hasTurnsBelow,
         anchorChoiceGroupKey: `${turnId}:followup`,
         fromColdStart: true,
       });

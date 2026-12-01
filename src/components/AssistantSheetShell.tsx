@@ -458,6 +458,14 @@ export function AssistantSheetShell({
                 </motion.div>
               </Stack>
 
+              {/* Grabber: tells people this is a sheet, not a screen (Figma Row 3 Variant B) */}
+              <Layer className="w-full h-0 min-h-full stack-grid grid-rows-1 pointer-events-none z-20">
+                <Box
+                  aria-hidden="true"
+                  className="stack-cell self-start justify-self-center mt-7 w-36 h-5 rounded-pill bg-ink-sheet opacity-55"
+                />
+              </Layer>
+
               {/* Modal Overlay Layer (Choosing product A / B) */}
               <Layer
                 className={clsx(

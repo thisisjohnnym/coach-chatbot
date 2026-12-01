@@ -22,11 +22,13 @@ import {
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
 import { IS_V2 } from "../lib/v2";
 import {
+  ASSISTANT_BUBBLE_SHADOW,
   ASSISTANT_BUBBLE_SHAPE,
   AssistantLabel,
   BUBBLE_TEXT,
   followUpBubbleMorph,
   USER_BUBBLE_SURFACE,
+  V2FollowUpPills,
 } from "./V2ChatParts";
 import { CompareResultsV2 } from "./CompareResultsV2";
 
@@ -74,6 +76,15 @@ export interface CompareTurnItemProps {
   onToggleBagItem?: (bag: BagProduct) => void;
   onViewBagDetails?: (bag: BagProduct) => void;
   onFeedback: (turnId: string, vote: "up" | "down") => void;
+  /** v2: prompts already sent from a pill group (see `consumedChoiceOptions`). */
+  getConsumedOptions?: (sourceKey: string) => string[];
+}
+
+/** v2: one "Best next steps" pill. `label` is the pill text and the key used to route a pick. */
+interface V2CompareAction {
+  label: string;
+  selected: boolean;
+  onPick: () => void;
 }
 
 /** Coach AI copy shared with the typing-mode context strip so both always match. */
@@ -113,6 +124,7 @@ export function CompareTurnItem({
   onToggleBagItem,
   onViewBagDetails,
   onFeedback,
+  getConsumedOptions = () => [],
 }: CompareTurnItemProps) {
   const { slotA, slotB, stage, mode } = turn;
   const initialPrefilledKeyRef = useRef<string | null>(
@@ -137,6 +149,46 @@ export function CompareTurnItem({
     turn.followUpSelectedOptions.includes("how-to-wear");
   const isFollowUpSomethingElseActive =
     turn.followUpSelectedOptions.includes("something-else");
+
+  // v2 pill actions. Same labels and handlers as the v1 tiles below.
+  const confirmActions: V2CompareAction[] = [
+    {
+      label: "Compare my choices",
+      selected: isConfirmCompareActive,
+      onPick: () => onConfirmCompare(turn.id),
+    },
+    {
+      label: "Help me with something else",
+      selected: isConfirmSomethingElseActive,
+      onPick: () => onConfirmSomethingElse(turn.id),
+    },
+  ];
+  const followUpActions: V2CompareAction[] = [
+    {
+      label: "Compare features",
+      selected: isCompareFeaturesActive,
+      onPick: () => onCompareFeatures(turn.id),
+    },
+    {
+      label: "Show me how to wear it",
+      selected: isFollowUpHowToWearActive || isFollowUpSomethingElseActive,
+      onPick: () => onFollowUpSomethingElse(turn.id),
+    },
+  ];
+  const toPillProps = (
+    sourceKey: string,
+    actions: V2CompareAction[],
+    playSweep: boolean,
+  ) => ({
+    sourceKey,
+    options: actions.map((a) => a.label),
+    selectedOptions: actions.filter((a) => a.selected).map((a) => a.label),
+    consumedOptions: getConsumedOptions(sourceKey),
+    onSelect: (label: string) =>
+      actions.find((a) => a.label === label)?.onPick(),
+    playSweep,
+  });
+
   const loadingMessage =
     turn.loadingMessage ??
     (turn.prefilledFromRecent ? COMPARE_LOADING_COPY : "Loading tools");
@@ -375,7 +427,7 @@ export function CompareTurnItem({
             className="self-start flex flex-col gap-5 items-start"
           >
             <AssistantLabel />
-            <Box className={clsx("w-212 max-w-full bg-surface p-8 shadow-bubble text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+            <Box className={clsx("w-212 max-w-full bg-surface p-8 text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
               {loadingMessage}
             </Box>
             <Box
@@ -411,7 +463,7 @@ export function CompareTurnItem({
                   className="self-start flex flex-col gap-5 items-start"
                 >
                   <AssistantLabel />
-                  <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+                  <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                     {getCompareSelectingCopy(
                       Boolean(turn.prefilledFromRecent),
                       Boolean(slotA && slotB),
@@ -443,6 +495,12 @@ export function CompareTurnItem({
                         exit="exit"
                         className="flex flex-col gap-8 w-full items-center pt-4"
                       >
+                        {IS_V2 ? (
+                          <V2FollowUpPills
+                            {...toPillProps(`${turn.id}:confirm`, confirmActions, !selectingAlreadySeen)}
+                          />
+                        ) : (
+                        <>
                         <Box className="flex flex-row gap-10 w-full">
                           <button
                             type="button"
@@ -500,6 +558,8 @@ export function CompareTurnItem({
                         <span className="text-micro text-ink-sheet">
                           Pick an option to continue
                         </span>
+                        </>
+                        )}
                       </motion.div>
                     </div>
                   )}
@@ -530,7 +590,7 @@ export function CompareTurnItem({
                     className="flex flex-col gap-5 items-start"
                   >
                     <AssistantLabel />
-                    <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+                    <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                       Here’s a quick comparison between {slotA.shortName} and{" "}
                       {slotB.shortName}.
                     </Box>
@@ -756,7 +816,7 @@ export function CompareTurnItem({
                       className="flex flex-col gap-5 items-start max-w-full min-w-0"
                     >
                       <AssistantLabel />
-                      <Stack className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble gap-6", ASSISTANT_BUBBLE_SHAPE)}>
+                      <Stack className={clsx("w-296 max-w-full bg-surface p-10 gap-6", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW)}>
                         <p className={clsx(BUBBLE_TEXT, "font-medium text-ink tracking-xs m-0")}>
                           Our recommendation
                         </p>
@@ -770,7 +830,7 @@ export function CompareTurnItem({
                       variants={blurScaleVariants}
                       className="flex flex-col gap-4 items-start max-w-full min-w-0"
                     >
-                      <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+                      <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                         {COMPARE_FOLLOW_UP_QUESTION}
                       </Box>
 
@@ -837,6 +897,11 @@ export function CompareTurnItem({
                       }
                       className="w-full"
                     >
+                      {IS_V2 ? (
+                        <V2FollowUpPills
+                          {...toPillProps(`${turn.id}:followup`, followUpActions, !resultsAlreadySeen)}
+                        />
+                      ) : (
                       <Stack className="w-full gap-8 items-center">
                         <Box className="flex flex-row gap-10 w-full">
                           <button
@@ -901,6 +966,7 @@ export function CompareTurnItem({
                           Pick an option to keep chatting
                         </span>
                       </Stack>
+                      )}
                     </div>
                   </motion.div>
                 </motion.div>

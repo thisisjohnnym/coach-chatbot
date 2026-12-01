@@ -19,9 +19,11 @@ import { IS_V2 } from "../lib/v2";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
 import { ProgressiveBlurEdge } from "./ProgressiveBlurEdge";
 import {
+  ASSISTANT_BUBBLE_SHADOW,
   ASSISTANT_BUBBLE_SHAPE,
   AssistantLabel,
   BUBBLE_TEXT,
+  consumedChoiceOptions,
   followUpBubbleMorph,
   USER_BUBBLE_SURFACE,
   V2BagCard,
@@ -478,6 +480,9 @@ export function ChatThreadView({
                       onConfirmSomethingElse={onConfirmCompareSomethingElse}
                       onCompareFeatures={onCompareFeatures}
                       onFollowUpSomethingElse={onFollowUpCompareSomethingElse}
+                      getConsumedOptions={(sourceKey) =>
+                        consumedChoiceOptions(turns, sourceKey)
+                      }
                       onToggleBagItem={onToggleBagItem}
                       onViewBagDetails={onViewBagDetails}
                       onFeedback={onFeedback}
@@ -634,7 +639,7 @@ export function ChatThreadView({
                               className="flex flex-col gap-5 items-start max-w-full min-w-0"
                             >
                             <AssistantLabel />
-                            <Stack className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble gap-10", ASSISTANT_BUBBLE_SHAPE)}>
+                            <Stack className={clsx("w-296 max-w-full bg-surface p-10 gap-10", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW)}>
                               {turn.reply.leadParagraphs.map(
                                 (paragraph, idx) => (
                                   <p
@@ -791,7 +796,7 @@ export function ChatThreadView({
                             variants={blurScaleVariants}
                             className="flex flex-col gap-5 items-start max-w-full min-w-0"
                           >
-                          <Box className={clsx("w-296 max-w-full bg-surface p-10 shadow-bubble text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
+                          <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                             <p className="m-0">{turn.reply.followUpNote}</p>
                             </Box>
                           </motion.div>
@@ -977,17 +982,14 @@ export function ChatThreadView({
                                   sourceKey={`${turn.id}:options`}
                                   options={turn.reply.options}
                                   selectedOptions={turn.selectedOptions}
-                                  consumedOptions={turns
-                                    .filter(
-                                      (t) =>
-                                        t.showUserBubble &&
-                                        t.anchorChoiceGroupKey ===
-                                          `${turn.id}:options`,
-                                    )
-                                    .map((t) => t.userPrompt)}
+                                  consumedOptions={consumedChoiceOptions(
+                                    turns,
+                                    `${turn.id}:options`,
+                                  )}
                                   onSelect={(opt) =>
                                     onSelectOption(turn.id, opt)
                                   }
+                                  playSweep={!answerAlreadySeen}
                                 />
                               </motion.div>
                             </div>
