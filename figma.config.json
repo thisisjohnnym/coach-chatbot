@@ -1,0 +1,9 @@
+{
+  "codeConnect": {
+    "include": ["src/figma/**/*.figma.ts"],
+    "exclude": ["node_modules/**", "dist/**"],
+    "label": "React",
+    "language": "tsx",
+    "defaultBranch": "main"
+  }
+}

@@ -4,6 +4,7 @@ Interactive mobile storefront and **Ask Coach** shopping assistant prototype bui
 
 - **Live Production**: [https://coach-chatbot.vercel.app](https://coach-chatbot.vercel.app)
 - **GitHub Repository**: [https://github.com/thisisjohnnym/coach-chatbot](https://github.com/thisisjohnnym/coach-chatbot)
+- **Design Tokens**: [`docs/design/tokens.md`](docs/design/tokens.md)
 - **Deployment Runbook**: [`docs/ops/deployment.md`](docs/ops/deployment.md)
 - **Agent Guardrails**: [`AGENTS.md`](AGENTS.md)
 

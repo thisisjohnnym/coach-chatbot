@@ -20,7 +20,6 @@ import {
 } from "../motion/presets";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
 import { ChatInputDock } from "./ChatInputDock";
-import { ThemeToggle } from "./ThemeToggle";
 import { TypingContextPreview, type TypingContext } from "./TypingContextPreview";
 
 const newChatCtaVariants = {
@@ -159,7 +158,7 @@ export function AssistantSheetShell({
             }
             onClick={handleScrimClick}
             aria-hidden="true"
-            className="stack-cell w-full h-full bg-surface-scrim backdrop-blur-subtle z-0"
+            className="stack-cell w-full h-full bg-scrim backdrop-blur-subtle z-0"
           />
 
           {/* Velvety 800ms bottom sheet rise & subtle blur+opacity+glide exit */}
@@ -184,9 +183,9 @@ export function AssistantSheetShell({
             transition={prefersReducedMotion ? { duration: 0 } : TRANSITION_SHEET_OPEN}
             className="stack-cell self-end w-full max-h-full min-w-0 flex flex-col isolate z-10 will-change-transform"
           >
-            <LayerGrid className="w-full max-h-full min-h-0 rounded-t-sheet overflow-hidden bg-surface-sheet isolate">
+            <LayerGrid className="w-full max-h-full min-h-0 rounded-t-2xl overflow-hidden bg-sheet isolate">
               {/* Textured champagne-taupe background */}
-              <Layer className="w-full h-0 min-h-full pointer-events-none stack-grid grid-rows-1 overflow-hidden z-0 transition-opacity duration-300 ease-premium motion-reduce:transition-none theme-light:opacity-0">
+              <Layer className="w-full h-0 min-h-full pointer-events-none stack-grid grid-rows-1 overflow-hidden z-0 transition-opacity duration-300 ease-premium motion-reduce:transition-none theme-light:opacity-0 theme-beige:opacity-0">
                 <img
                   src="/assets/figma/sheet-bg.png"
                   alt=""
@@ -194,7 +193,7 @@ export function AssistantSheetShell({
                 />
                 <Box className="stack-cell z-10 w-full h-full sheet-radial-sheen mix-blend-plus-lighter" />
                 {/* z-20: scale/blend on siblings create stacking contexts that otherwise bury this 40% black wash */}
-                <Box className="stack-cell z-20 w-full h-full bg-surface-sheet-wash" />
+                <Box className="stack-cell z-20 w-full h-full bg-sheet-wash" />
               </Layer>
 
               {/* Foreground sheet chrome + continuous stage */}
@@ -242,7 +241,7 @@ export function AssistantSheetShell({
                       />
                       <Box
                         as="span"
-                        className="text-body text-ink-sheet tracking-xs pt-3 whitespace-nowrap"
+                        className="text-body text-on-sheet tracking-xs pt-3 whitespace-nowrap"
                       >
                         Ask Coach AI
                       </Box>
@@ -250,7 +249,6 @@ export function AssistantSheetShell({
                   </motion.div>
 
                   <Cluster className="gap-14 shrink-0">
-                    <ThemeToggle />
                     <AnimatePresence
                       mode="wait"
                       custom={isTypingFocused}
@@ -284,7 +282,7 @@ export function AssistantSheetShell({
                             as="button"
                             type="button"
                             onClick={onNewChat}
-                            className="text-ink-sheet h-32 px-10 py-6 rounded-pill flex flex-row items-center gap-2 press-scale motion-reduce:transition-none"
+                            className="text-on-sheet h-32 px-10 py-6 rounded-full flex flex-row items-center gap-2 press-scale motion-reduce:transition-none"
                           >
                             <Box
                               as="span"
@@ -298,7 +296,7 @@ export function AssistantSheetShell({
                             </Box>
                             <Box
                               as="span"
-                              className="text-caption text-ink-sheet tracking-xs pt-3 whitespace-nowrap"
+                              className="text-caption text-on-sheet tracking-xs pt-3 whitespace-nowrap"
                             >
                               New Chat
                             </Box>
@@ -307,7 +305,7 @@ export function AssistantSheetShell({
                           <Box
                             as="span"
                             aria-hidden="true"
-                            className="w-px h-18 bg-surface opacity-50 shrink-0"
+                            className="w-px h-18 bg-line-divider shrink-0"
                           />
                         </motion.div>
                       )}
@@ -364,7 +362,7 @@ export function AssistantSheetShell({
                             ? "Dismiss keyboard"
                             : "Close Ask Coach AI"
                         }
-                        className="p-6 rounded-pill flex items-center justify-center shrink-0 press-scale motion-reduce:transition-none"
+                        className="p-6 rounded-full flex items-center justify-center shrink-0 press-scale motion-reduce:transition-none"
                       >
                         <img
                           src="/assets/figma/icon-close-sheet.svg"
@@ -462,7 +460,7 @@ export function AssistantSheetShell({
               <Layer className="w-full h-0 min-h-full stack-grid grid-rows-1 pointer-events-none z-20">
                 <Box
                   aria-hidden="true"
-                  className="stack-cell self-start justify-self-center mt-7 w-36 h-5 rounded-pill bg-ink-sheet opacity-55"
+                  className="stack-cell self-start justify-self-center mt-7 w-36 h-5 rounded-full bg-on-sheet opacity-55"
                 />
               </Layer>
 

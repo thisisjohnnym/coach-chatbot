@@ -12,6 +12,7 @@ Read this file first. You do **not** need to scan the repo, Git remotes, or Verc
 - **Vercel project**: `coach-chatbot` (`prj_CQGpinzBVUmUNvrDsHly0W6i85YV`)
 - **Production URL**: `https://coach-chatbot.vercel.app`
 - **Environment variables**: **None required** (100% client-side prototype; product catalog and scripted responses live in `src/data/catalog.ts`)
+- **Design tokens (read before writing any UI)**: [`docs/design/tokens.md`](docs/design/tokens.md) — the complete list of colours, type, radii and shadows, plus how the light/dark sheet theming works
 - **Full deployment runbook**: [`docs/ops/deployment.md`](docs/ops/deployment.md)
 - **Figma flows component library (agents)**: [`docs/design/figma-flows-library.md`](docs/design/figma-flows-library.md) — page-only `Chat flows only / …` comps, reuse rules, code map, sync gotchas
 
@@ -23,7 +24,7 @@ Always run both commands from the repository root before pushing or deploying:
 pnpm lint && pnpm build
 ```
 
-1. `pnpm lint` runs `scripts/lint-design-system.mjs` (enforces semantic design tokens, bans `transition-all`, temporary Figma asset URLs, unlogged `style={{...}}`, and undocumented `relative` classes).
+1. `pnpm lint` runs `scripts/lint-design-system.mjs` (enforces semantic design tokens, rejects token names retired in the Dec 2026 cleanup and names their replacement, bans `transition-all`, temporary Figma asset URLs, unlogged `style={{...}}`, and undocumented `relative` classes).
 2. `pnpm build` runs `tsc -b && vite build` (strict TypeScript build + Vite bundle into `dist/`).
 
 ## Fast Deploy Reference (Zero Discovery Needed)

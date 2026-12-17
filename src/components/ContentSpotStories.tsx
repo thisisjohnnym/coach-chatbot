@@ -57,11 +57,11 @@ function SendArrowPill() {
     <LayerGrid className="w-46 h-40 place-items-center isolate shrink-0">
       <Layer
         as="span"
-        className="z-0 w-44 h-36 mt-4 rounded-pill send-orb-halo opacity-90 pointer-events-none"
+        className="z-0 w-44 h-36 mt-4 rounded-full send-orb-halo opacity-90 pointer-events-none"
       />
       <Layer
         as="span"
-        className="z-10 w-46 h-40 rounded-pill bg-surface flex items-center justify-center shadow-bubble"
+        className="z-10 w-46 h-40 rounded-full bg-paper flex items-center justify-center shadow-bubble"
       >
         <img
           src="/assets/figma/icon-chevron-send.svg"
@@ -79,7 +79,7 @@ function CoachAiMentionPill() {
   return (
     <Box
       as="span"
-      className="bg-surface text-ink rounded-pill px-5 pt-3 pb-2 text-caption font-medium tracking-xs whitespace-nowrap"
+      className="bg-paper text-ink rounded-full px-5 pt-3 pb-2 text-caption font-medium tracking-xs whitespace-nowrap"
     >
       @Coach Ai
     </Box>
@@ -88,10 +88,10 @@ function CoachAiMentionPill() {
 
 function StoryTypingDots() {
   return (
-    <Cluster className="bg-surface rounded-pill h-22 px-8 gap-4 shadow-bubble">
-      <span className="size-4 bg-ink rounded-pill animate-dot-1" />
-      <span className="size-4 bg-ink rounded-pill animate-dot-2" />
-      <span className="size-4 bg-ink rounded-pill animate-dot-3" />
+    <Cluster className="bg-paper rounded-full h-22 px-8 gap-4 shadow-bubble">
+      <span className="size-4 bg-ink rounded-full animate-dot-1" />
+      <span className="size-4 bg-ink rounded-full animate-dot-2" />
+      <span className="size-4 bg-ink rounded-full animate-dot-3" />
     </Cluster>
   );
 }
@@ -267,7 +267,7 @@ export function ContentSpotStories({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
           onPointerLeave={handlePointerCancel}
-          className="w-full h-701 overflow-hidden bg-surface-sheet isolate stack-grid cursor-pointer"
+          className="w-full h-701 overflow-hidden bg-sheet isolate stack-grid cursor-pointer"
         >
           {/* Layer 0: Textured bronze/champagne-taupe background + light streak */}
           <Layer className="w-full h-701 pointer-events-none stack-grid overflow-hidden z-0">
@@ -283,7 +283,7 @@ export function ContentSpotStories({
               className="stack-cell z-10 self-center w-full h-auto max-w-none opacity-90 mix-blend-plus-lighter"
             />
             {/* z-20: scale/blend on siblings create stacking contexts that otherwise bury this 40% black wash */}
-            <Box className="stack-cell z-20 w-full h-701 bg-surface-sheet-wash" />
+            <Box className="stack-cell z-20 w-full h-701 bg-sheet-wash" />
           </Layer>
 
           {/* Layer 1: Stories chrome, animated slide stage, and bottom CTA dock */}
@@ -317,14 +317,14 @@ export function ContentSpotStories({
                         onClick={() => goToSlide(idx)}
                         className="flex-1 min-w-0 py-8 -my-8 flex items-center cursor-pointer"
                       >
-                        <Box className="w-full h-3 rounded-pill bg-surface/30 overflow-hidden">
+                        <Box className="w-full h-3 rounded-full bg-paper/30 overflow-hidden">
                           {isCompleted ? (
-                            <Box className="w-full h-full bg-surface" />
+                            <Box className="w-full h-full bg-paper" />
                           ) : isActive ? (
                             <div
                               ref={activeBarRef}
                               className={clsx(
-                                "w-full h-full bg-surface origin-left",
+                                "w-full h-full bg-paper origin-left",
                                 prefersReducedMotion ? "scale-x-100" : "scale-x-0",
                               )}
                             />
@@ -336,7 +336,7 @@ export function ContentSpotStories({
                 </Box>
 
                 <Cluster className="gap-5">
-                  <Box className="w-20 h-20 rounded-pill bg-surface flex items-center justify-center shrink-0">
+                  <Box className="w-20 h-20 rounded-full bg-paper flex items-center justify-center shrink-0">
                     <img
                       src="/assets/figma/sparkle-badge-12.svg"
                       alt=""
@@ -345,7 +345,7 @@ export function ContentSpotStories({
                       className="w-12 h-12"
                     />
                   </Box>
-                  <span className="text-body text-ink-inverse tracking-xs pt-3 whitespace-nowrap">
+                  <span className="text-body text-paper tracking-xs pt-3 whitespace-nowrap">
                     Ask Coach AI
                   </span>
                 </Cluster>
@@ -372,7 +372,7 @@ export function ContentSpotStories({
                       }
                       className="stack-cell self-end w-full min-w-0 pb-32 flex flex-col gap-20"
                     >
-                      <h2 className="text-heading text-ink-inverse tracking-xs font-normal text-balance m-0">
+                      <h2 className="text-heading text-paper tracking-xs font-normal text-balance m-0">
                         Let our AI Expert help you find exactly what you need
                       </h2>
 
@@ -387,7 +387,7 @@ export function ContentSpotStories({
                             onClick={() =>
                               onTriggerAction({ kind: "prompt", prompt: card.prompt })
                             }
-                            className="shrink-0 p-13 rounded-tile border border-border-glass bg-surface-tile hover:bg-surface-tile-hover text-ink-inverse flex flex-col items-start justify-between gap-30 text-left press-scale motion-reduce:transition-none"
+                            className="shrink-0 p-13 rounded-lg border border-line-glass bg-tile hover:bg-tile-hover text-paper flex flex-col items-start justify-between gap-30 text-left press-scale motion-reduce:transition-none"
                           >
                             <img
                               src="/assets/figma/icon-ai-white.svg"
@@ -421,7 +421,7 @@ export function ContentSpotStories({
                       className="stack-cell self-end w-full min-w-0 flex flex-col gap-24"
                     >
                       <Stack className="w-full gap-12 items-end">
-                        <Box className="bg-surface text-ink p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp shadow-bubble w-181 max-w-full">
+                        <Box className="bg-paper text-ink p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs shadow-bubble w-181 max-w-full">
                           <p className="text-caption tracking-xs text-balance m-0">
                             Hey @CoachAI, which of these bags....
                           </p>
@@ -445,10 +445,10 @@ export function ContentSpotStories({
                                     })
                                   }
                                   className={clsx(
-                                    "shrink-0 p-13 rounded-tile border border-border-glass flex flex-col items-start justify-between gap-30 text-left press-scale motion-reduce:transition-none",
+                                    "shrink-0 p-13 rounded-lg border border-line-glass flex flex-col items-start justify-between gap-30 text-left press-scale motion-reduce:transition-none",
                                     isHighlighted
-                                      ? "bg-surface text-ink shadow-bubble"
-                                      : "bg-surface-tile hover:bg-surface-tile-hover text-ink-inverse",
+                                      ? "bg-paper text-ink shadow-bubble"
+                                      : "bg-tile hover:bg-tile-hover text-paper",
                                   )}
                                 >
                                   <img
@@ -471,15 +471,15 @@ export function ContentSpotStories({
                               );
                             })}
                           </div>
-                          <span className="text-micro text-ink-inverse text-center">
+                          <span className="text-micro text-paper text-center">
                             Pick an option to keep chatting
                           </span>
                         </Stack>
                       </Stack>
 
                       <Stack className="self-start items-start gap-5">
-                        <span className="text-micro text-ink-inverse">Coach AI</span>
-                        <Box className="bg-surface text-ink p-8 rounded-bubble shadow-bubble w-212 max-w-full">
+                        <span className="text-micro text-paper">Coach AI</span>
+                        <Box className="bg-paper text-ink p-8 rounded-xl shadow-bubble w-212 max-w-full">
                           <p className="text-caption tracking-xs text-balance m-0">
                             Refining the results to show bags that make a statement
                           </p>
@@ -503,7 +503,7 @@ export function ContentSpotStories({
                       className="stack-cell self-end w-full min-w-0 flex flex-col gap-12 pb-6"
                     >
                       <Box className="w-full pl-32">
-                        <h2 className="max-w-306 text-title text-ink-inverse tracking-sm font-normal text-balance m-0">
+                        <h2 className="max-w-306 text-title text-paper tracking-sm font-normal text-balance m-0">
                           Let our AI Expert
                           <br />
                           help you find exactly what you need
@@ -511,7 +511,7 @@ export function ContentSpotStories({
                       </Box>
 
                       <LayerGrid className="w-full h-264">
-                        <Layer className="justify-self-center self-start w-180 h-250 bg-surface-portrait overflow-hidden image-outline stack-grid pointer-events-none">
+                        <Layer className="justify-self-center self-start w-180 h-250 bg-portrait overflow-hidden image-outline stack-grid pointer-events-none">
                           <img
                             src="/assets/figma/ad-swoop.svg"
                             alt=""
@@ -524,15 +524,15 @@ export function ContentSpotStories({
                           />
                         </Layer>
 
-                        <Layer className="justify-self-end self-start mt-34 bg-surface text-ink p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp shadow-bubble w-181 max-w-full z-10 pointer-events-none">
+                        <Layer className="justify-self-end self-start mt-34 bg-paper text-ink p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs shadow-bubble w-181 max-w-full z-10 pointer-events-none">
                           <p className="text-caption tracking-xs text-balance m-0">
                             Hey @CoachAI, use this selfie to....
                           </p>
                         </Layer>
 
                         <Layer className="justify-self-start self-end flex flex-col items-start gap-5 z-10 pointer-events-none">
-                          <span className="text-micro text-ink-inverse">Coach AI</span>
-                          <Box className="bg-surface text-ink p-8 rounded-bubble shadow-bubble w-212 max-w-full">
+                          <span className="text-micro text-paper">Coach AI</span>
+                          <Box className="bg-paper text-ink p-8 rounded-xl shadow-bubble w-212 max-w-full">
                             <p className="text-caption tracking-xs text-balance m-0">
                               Searching through the results to find a match for your
                               outfit
@@ -557,7 +557,7 @@ export function ContentSpotStories({
                       }
                       className="stack-cell self-end w-full min-w-0 flex flex-col gap-10 items-end"
                     >
-                      <Box className="bg-surface text-ink p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp shadow-bubble w-181 max-w-full">
+                      <Box className="bg-paper text-ink p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs shadow-bubble w-181 max-w-full">
                         <p className="text-caption tracking-xs text-balance m-0">
                           Hey @CoachAI, help me compare these bags
                         </p>
@@ -578,7 +578,7 @@ export function ContentSpotStories({
                                   pair: STORIES_COMPARE_PAIR,
                                 })
                               }
-                              className="flex flex-row items-center gap-2 text-caption text-ink-inverse tracking-xs press-scale motion-reduce:transition-none"
+                              className="flex flex-row items-center gap-2 text-caption text-paper tracking-xs press-scale motion-reduce:transition-none"
                             >
                               <span className="pt-2 whitespace-nowrap">
                                 Compare materials
@@ -600,9 +600,9 @@ export function ContentSpotStories({
                                   pair: STORIES_COMPARE_PAIR,
                                 })
                               }
-                              className="w-full bg-surface overflow-hidden flex flex-col text-left shadow-bubble press-scale motion-reduce:transition-none"
+                              className="w-full bg-paper overflow-hidden flex flex-col text-left shadow-bubble press-scale motion-reduce:transition-none"
                             >
-                              <LayerGrid className="w-full aspect-slot-card bg-surface-muted overflow-hidden">
+                              <LayerGrid className="w-full aspect-slot-card bg-well overflow-hidden">
                                 <img
                                   src={compareBagA.image}
                                   alt={compareBagA.name}
@@ -614,7 +614,7 @@ export function ContentSpotStories({
                                 alt=""
                                 className="w-full h-2 object-cover"
                               />
-                              <Stack className="p-10 gap-4 bg-surface w-full min-w-0">
+                              <Stack className="p-10 gap-4 bg-paper w-full min-w-0">
                                 <p className="text-caption text-ink truncate m-0">
                                   {compareBagA.name}
                                 </p>
@@ -635,7 +635,7 @@ export function ContentSpotStories({
                                   pair: STORIES_COMPARE_PAIR,
                                 })
                               }
-                              className="text-caption text-ink-inverse tracking-xs underline pt-2 press-scale motion-reduce:transition-none"
+                              className="text-caption text-paper tracking-xs underline pt-2 press-scale motion-reduce:transition-none"
                             >
                               Switch
                             </button>
@@ -648,9 +648,9 @@ export function ContentSpotStories({
                                   pair: STORIES_COMPARE_PAIR,
                                 })
                               }
-                              className="w-full bg-surface overflow-hidden flex flex-col text-left shadow-bubble press-scale motion-reduce:transition-none"
+                              className="w-full bg-paper overflow-hidden flex flex-col text-left shadow-bubble press-scale motion-reduce:transition-none"
                             >
-                              <LayerGrid className="w-full aspect-slot-card bg-surface-muted overflow-hidden">
+                              <LayerGrid className="w-full aspect-slot-card bg-well overflow-hidden">
                                 <img
                                   src={compareBagB.image}
                                   alt={compareBagB.name}
@@ -662,7 +662,7 @@ export function ContentSpotStories({
                                 alt=""
                                 className="w-full h-2 object-cover"
                               />
-                              <Stack className="p-10 gap-4 bg-surface w-full min-w-0">
+                              <Stack className="p-10 gap-4 bg-paper w-full min-w-0">
                                 <p className="text-caption text-ink truncate m-0">
                                   {compareBagB.name}
                                 </p>
@@ -676,25 +676,25 @@ export function ContentSpotStories({
 
                         {/* Material Callout: Left (Quilted Leather) */}
                         <Layer className="justify-self-start self-center -ml-10 -mt-20 z-10 pointer-events-none flex flex-col items-end gap-3">
-                          <Stack className="bg-ink border border-border-glass rounded-bubble p-8 gap-2 shadow-bubble">
-                            <span className="text-caption text-ink-inverse-muted tracking-xs">
+                          <Stack className="bg-ink border border-line-glass rounded-xl p-8 gap-2 shadow-bubble">
+                            <span className="text-caption text-paper-muted tracking-xs">
                               Material
                             </span>
-                            <span className="text-caption text-ink-inverse tracking-xs whitespace-nowrap">
+                            <span className="text-caption text-paper tracking-xs whitespace-nowrap">
                               Quilted Leather
                             </span>
                           </Stack>
-                          <span className="size-8 rounded-pill bg-surface-orb border border-border-glass -mr-2" />
+                          <span className="size-8 rounded-full bg-orb border border-line-glass -mr-2" />
                         </Layer>
 
                         {/* Material Callout: Right (Soft Leather) */}
                         <Layer className="justify-self-end self-end -mr-10 mb-64 z-10 pointer-events-none flex flex-col items-start gap-3">
-                          <span className="size-8 rounded-pill bg-surface-orb border border-border-glass -ml-2" />
-                          <Stack className="bg-ink border border-border-glass rounded-bubble p-8 gap-2 shadow-bubble">
-                            <span className="text-caption text-ink-inverse-muted tracking-xs">
+                          <span className="size-8 rounded-full bg-orb border border-line-glass -ml-2" />
+                          <Stack className="bg-ink border border-line-glass rounded-xl p-8 gap-2 shadow-bubble">
+                            <span className="text-caption text-paper-muted tracking-xs">
                               Material
                             </span>
-                            <span className="text-caption text-ink-inverse tracking-xs whitespace-nowrap">
+                            <span className="text-caption text-paper tracking-xs whitespace-nowrap">
                               Soft Leather
                             </span>
                           </Stack>
@@ -712,7 +712,7 @@ export function ContentSpotStories({
               data-story-interactive="true"
               data-stories-cta="true"
               onClick={handleDockClick}
-              className="w-full bg-surface-dock border-t border-x border-border-dock rounded-t-dock backdrop-blur-subtle px-20 pt-28 pb-20 flex flex-col gap-24 text-left shrink-0 press-scale motion-reduce:transition-none"
+              className="w-full bg-dock border-t border-x border-line-dock rounded-t-3xl backdrop-blur-subtle px-20 pt-28 pb-20 flex flex-col gap-24 text-left shrink-0 press-scale motion-reduce:transition-none"
             >
               <LayerGrid className="w-full min-h-42 items-center">
                 <AnimatePresence mode="wait" initial={false}>
@@ -729,7 +729,7 @@ export function ContentSpotStories({
                       }
                       className="stack-cell w-full"
                     >
-                      <p className="text-body text-ink-inverse tracking-xs m-0">
+                      <p className="text-body text-paper tracking-xs m-0">
                         Ask our AI a question or
                         <br />
                         describe what you are looking for
@@ -751,14 +751,14 @@ export function ContentSpotStories({
                       className="stack-cell w-full"
                     >
                       <Cluster className="flex-wrap gap-5 items-center w-full">
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           Tap to ask
                         </span>
                         <CoachAiMentionPill />
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           to find a bag within
                         </span>
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           this search that makes a statement
                         </span>
                       </Cluster>
@@ -779,14 +779,14 @@ export function ContentSpotStories({
                       className="stack-cell w-full"
                     >
                       <Cluster className="flex-wrap gap-5 items-center w-full">
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           Tap to chat with
                         </span>
                         <CoachAiMentionPill />
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           and upload a selfie
                         </span>
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           so the assistant can find a perfect match
                         </span>
                       </Cluster>
@@ -807,14 +807,14 @@ export function ContentSpotStories({
                       className="stack-cell w-full"
                     >
                       <Cluster className="flex-wrap gap-5 items-center w-full">
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           Tap to ask
                         </span>
                         <CoachAiMentionPill />
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           to find and compare two
                         </span>
-                        <span className="text-body text-ink-inverse tracking-xs pt-2">
+                        <span className="text-body text-paper tracking-xs pt-2">
                           bags by material and more
                         </span>
                       </Cluster>
@@ -830,7 +830,7 @@ export function ContentSpotStories({
           </Layer>
         </div>
 
-        <Cluster className="w-full pt-4 pb-8 px-10 justify-center bg-surface">
+        <Cluster className="w-full pt-4 pb-8 px-10 justify-center bg-paper">
           <button
             type="button"
             onClick={onDismiss}

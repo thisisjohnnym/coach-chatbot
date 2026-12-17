@@ -174,7 +174,7 @@ export function OutfitTurnItem({
             },
           }}
           exit={upwardCraftedBubbleVariants.exit as TargetAndTransition}
-          className={clsx("self-end p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 flex flex-row items-center gap-6", USER_BUBBLE_SURFACE)}
+          className={clsx("self-end p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs max-w-210 flex flex-row items-center gap-6", USER_BUBBLE_SURFACE)}
         >
           {turn.userPrompt === OUTFIT_STARTER_PROMPT && (
             <img
@@ -233,17 +233,17 @@ export function OutfitTurnItem({
             className="self-start flex flex-col gap-5 items-start"
           >
             <AssistantLabel />
-            <Box className={clsx("w-212 max-w-full bg-surface p-8 text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+            <Box className={clsx("w-212 max-w-full bg-paper p-8 text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
               Loading tools
             </Box>
             <Box
               role="status"
               aria-label="Loading outfit matching tool"
-              className="h-22 px-10 rounded-pill bg-surface shadow-bubble flex flex-row items-center gap-4"
+              className="h-22 px-10 rounded-full bg-paper shadow-bubble flex flex-row items-center gap-4"
             >
-              <span className="size-4 rounded-pill bg-ink animate-dot-1" />
-              <span className="size-4 rounded-pill bg-ink animate-dot-2" />
-              <span className="size-4 rounded-pill bg-ink animate-dot-3" />
+              <span className="size-4 rounded-full bg-ink animate-dot-1" />
+              <span className="size-4 rounded-full bg-ink animate-dot-2" />
+              <span className="size-4 rounded-full bg-ink animate-dot-3" />
             </Box>
           </motion.div>
         ) : (
@@ -293,7 +293,7 @@ export function OutfitTurnItem({
                 )}
               >
                 <AssistantLabel />
-                <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+                <Box className={clsx("w-296 max-w-full bg-paper p-10 text-ink tracking-xs text-balance", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                   {OUTFIT_AWAITING_SELFIE_COPY}
                 </Box>
               </motion.div>
@@ -316,18 +316,18 @@ export function OutfitTurnItem({
                         initial="hidden"
                         animate="visible"
                         exit="exit"
-                        className="stack-cell w-full h-228 bg-surface rounded-slot overflow-hidden flex flex-col text-left shadow-bubble"
+                        className="stack-cell w-full h-228 bg-paper rounded-sm overflow-hidden flex flex-col text-left shadow-bubble"
                       >
-                        <LayerGrid className="w-full flex-1 min-h-0 bg-surface-portrait overflow-hidden image-outline">
+                        <LayerGrid className="w-full flex-1 min-h-0 bg-portrait overflow-hidden image-outline">
                           <img
                             src={lookPhoto}
                             alt="Selected outfit selfie"
                             className="stack-cell w-full h-full object-cover object-top"
                           />
                         </LayerGrid>
-                        <Cluster className="pl-8 pr-6 py-8 bg-surface w-full min-w-0 shrink-0">
+                        <Cluster className="pl-8 pr-6 py-8 bg-paper w-full min-w-0 shrink-0">
                           <Stack className="flex-1 min-w-0">
-                            <p className="pt-2 text-micro font-medium text-ink-charcoal truncate m-0">
+                            <p className="pt-2 text-micro font-medium text-ink-soft truncate m-0">
                               {OUTFIT_SELFIE_PREVIEW.title}
                             </p>
                             {OUTFIT_SELFIE_PREVIEW.subtitleLines.map((line) => (
@@ -342,7 +342,7 @@ export function OutfitTurnItem({
                           <Box
                             as="span"
                             aria-hidden="true"
-                            className="pl-12 pr-8 py-6 border-l border-border-subtle flex items-center shrink-0"
+                            className="pl-12 pr-8 py-6 border-l border-line flex items-center shrink-0"
                           >
                             <img
                               src="/assets/figma/icon-change-black.svg"
@@ -369,9 +369,9 @@ export function OutfitTurnItem({
                         }
                         aria-expanded={IS_V2 ? sourceOpen : undefined}
                         aria-controls={IS_V2 ? sourceSheetId : undefined}
-                        className="stack-cell w-full h-228 rounded-slot border border-dashed border-border-dashed bg-surface-tile hover:bg-surface-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
+                        className="stack-cell w-full h-228 rounded-sm border border-dashed border-line-dashed bg-tile hover:bg-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
                       >
-                        <span className="w-32 h-32 pb-2 rounded-pill bg-surface-glass border border-border-glass-soft flex items-center justify-center overflow-hidden shrink-0">
+                        <span className="w-32 h-32 pb-2 rounded-full bg-glass border border-line-glass-soft flex items-center justify-center overflow-hidden shrink-0">
                           <img
                             src="/assets/figma/icon-upload-white.svg"
                             alt=""
@@ -380,7 +380,7 @@ export function OutfitTurnItem({
                             className="w-24 h-24 max-w-none icon-sheet-fg"
                           />
                         </span>
-                        <span className="text-body text-ink-sheet tracking-xs text-center leading-none">
+                        <span className="text-body text-on-sheet tracking-xs text-center leading-none">
                           Pick a selfie
                         </span>
                       </motion.button>
@@ -445,20 +445,20 @@ export function OutfitTurnItem({
                       exit="exit"
                       className="sticky top-0 z-10 w-full mb-14"
                     >
-                      <Cluster className="w-full gap-10 p-8 rounded-tile bg-surface-glass backdrop-blur-subtle border border-border-glass-soft">
+                      <Cluster className="w-full gap-10 p-8 rounded-lg bg-glass backdrop-blur-subtle border border-line-glass-soft">
                         <img
                           src={lookPhoto}
                           alt=""
                           width={36}
                           height={36}
-                          className="w-36 h-36 shrink-0 rounded-slot object-cover object-top image-outline"
+                          className="w-36 h-36 shrink-0 rounded-sm object-cover object-top image-outline"
                         />
                         <Stack className="flex-1 min-w-0">
-                          <p className="text-caption font-medium text-ink-sheet tracking-xs truncate m-0">
+                          <p className="text-caption font-medium text-on-sheet tracking-xs truncate m-0">
                             {OUTFIT_SELFIE_PREVIEW.title} ·{" "}
                             {OUTFIT_SELFIE_PREVIEW.subtitleLines[0]}
                           </p>
-                          <p className="text-micro text-ink-sheet-muted truncate m-0">
+                          <p className="text-micro text-on-sheet-muted truncate m-0">
                             {OUTFIT_SELFIE_PREVIEW.subtitleLines[1]}
                           </p>
                         </Stack>
@@ -468,7 +468,7 @@ export function OutfitTurnItem({
                           aria-expanded={sourceOpen}
                           aria-controls={`${sourceSheetId}-matched`}
                           onClick={() => setSourceOpen((open) => !open)}
-                          className="shrink-0 h-28 px-12 rounded-pill bg-surface-user text-ink-user text-caption tracking-xs flex items-center press-scale motion-reduce:transition-none"
+                          className="shrink-0 h-28 px-12 rounded-full bg-user text-on-user text-caption tracking-xs flex items-center press-scale motion-reduce:transition-none"
                         >
                           Change
                         </button>
@@ -506,7 +506,7 @@ export function OutfitTurnItem({
                     >
                       <AssistantLabel label={IS_V2 ? "AI Styling Note" : "Coach AI"} />
                       {IS_V2 && (
-                        <Box className={clsx("w-296 max-w-full mb-9 bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+                        <Box className={clsx("w-296 max-w-full mb-9 bg-paper p-10 text-ink tracking-xs text-balance", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                           {V2_STYLING_NOTE}
                         </Box>
                       )}
@@ -514,7 +514,7 @@ export function OutfitTurnItem({
                         OUTFIT_MATCH_REPLY.bags.length > 0 && (
                           <motion.div
                             variants={staggerCardsVariants}
-                            className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar pb-2"
+                            className="grid grid-cols-3 gap-8 w-full min-w-0 pb-2"
                           >
                             {OUTFIT_MATCH_REPLY.bags.map((bag, bagIdx) => (
                               <motion.button
@@ -522,16 +522,16 @@ export function OutfitTurnItem({
                                 type="button"
                                 variants={blurScaleVariants}
                                 onClick={() => onInspectBag?.(bag)}
-                                className="w-132 shrink-0 bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+                                className="min-w-0 w-full bg-paper rounded-md overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
                               >
-                                <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
+                                <LayerGrid className="w-full h-176 bg-well overflow-hidden">
                                   <img
                                     src={bag.image}
                                     alt={bag.name}
                                     className="stack-cell w-full h-176 object-cover"
                                   />
                                   {IS_V2 && V2_CARD_BADGES[bagIdx] && (
-                                    <span className="stack-cell self-start justify-self-start m-8 px-8 py-3 rounded-pill bg-surface/90 backdrop-blur-subtle text-ink text-micro tracking-xs shadow-bubble">
+                                    <span className="stack-cell self-start justify-self-start m-8 px-8 py-3 rounded-full bg-paper/90 backdrop-blur-subtle text-ink text-micro tracking-xs shadow-bubble">
                                       {V2_CARD_BADGES[bagIdx]}
                                     </span>
                                   )}
@@ -541,7 +541,7 @@ export function OutfitTurnItem({
                                   alt=""
                                   className="w-full h-2 object-cover"
                                 />
-                                <Stack className="p-10 gap-4 bg-surface w-full">
+                                <Stack className="p-10 gap-4 bg-paper w-full">
                                   <p
                                     className={clsx(
                                       "text-caption text-ink m-0",
@@ -565,7 +565,7 @@ export function OutfitTurnItem({
                         variants={blurScaleVariants}
                         className="flex flex-col gap-5 items-start max-w-full min-w-0"
                       >
-                        <Stack className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble gap-10">
+                        <Stack className="w-296 max-w-full bg-paper p-10 rounded-xl shadow-bubble gap-10">
                           {OUTFIT_MATCH_REPLY.leadParagraphs.map(
                             (paragraph, idx) => (
                               <p
@@ -585,7 +585,7 @@ export function OutfitTurnItem({
                       className="flex flex-col gap-12 items-start max-w-full min-w-0"
                     >
                       <Cluster className="gap-5 pt-2">
-                        <span className="text-micro text-ink-sheet">
+                        <span className="text-micro text-on-sheet">
                           How was my answer?
                         </span>
                         <Cluster>
@@ -595,10 +595,10 @@ export function OutfitTurnItem({
                             aria-pressed={turn.feedback === "up"}
                             onClick={() => onFeedback(turn.id, "up")}
                             className={clsx(
-                              "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                              "w-34 h-34 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "up"
-                                ? "bg-surface-active"
-                                : "hover:bg-surface-glass",
+                                ? "bg-active"
+                                : "hover:bg-glass",
                             )}
                           >
                             <img
@@ -615,10 +615,10 @@ export function OutfitTurnItem({
                             aria-pressed={turn.feedback === "down"}
                             onClick={() => onFeedback(turn.id, "down")}
                             className={clsx(
-                              "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                              "w-34 h-34 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "down"
-                                ? "bg-surface-active"
-                                : "hover:bg-surface-glass",
+                                ? "bg-active"
+                                : "hover:bg-glass",
                             )}
                           >
                             <img
@@ -653,7 +653,7 @@ export function OutfitTurnItem({
                               onClick={() =>
                                 onSelectOption(turn.id, comparePillOption)
                               }
-                              className="h-34 px-12 rounded-pill border border-border-glass bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet text-caption tracking-xs flex flex-row items-center gap-6 press-scale motion-reduce:transition-none disabled:opacity-60"
+                              className="h-34 px-12 rounded-full border border-line-glass bg-tile hover:bg-tile-hover text-on-sheet text-caption tracking-xs flex flex-row items-center gap-6 press-scale motion-reduce:transition-none disabled:opacity-60"
                             >
                               <img
                                 src="/assets/figma/icon-ai-white.svg"
@@ -672,10 +672,10 @@ export function OutfitTurnItem({
                               aria-pressed={topBagInCart}
                               onClick={() => onToggleBagItem?.(topBag)}
                               className={clsx(
-                                "h-34 px-12 rounded-pill border border-border-glass text-caption tracking-xs flex flex-row items-center gap-6 press-scale motion-reduce:transition-none",
+                                "h-34 px-12 rounded-full border border-line-glass text-caption tracking-xs flex flex-row items-center gap-6 press-scale motion-reduce:transition-none",
                                 topBagInCart
-                                  ? "bg-surface-user text-ink-user"
-                                  : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
+                                  ? "bg-user text-on-user"
+                                  : "bg-tile hover:bg-tile-hover text-on-sheet",
                               )}
                             >
                               <img
@@ -734,10 +734,10 @@ export function OutfitTurnItem({
                                       onSelectOption(turn.id, opt)
                                     }
                                     className={clsx(
-                                      "flex-1 min-w-0 p-10 min-h-112 rounded-tile border border-border-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
+                                      "flex-1 min-w-0 p-10 min-h-112 rounded-lg border border-line-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
                                       isSelected
-                                        ? "bg-surface-user text-ink-user"
-                                        : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
+                                        ? "bg-user text-on-user"
+                                        : "bg-tile text-on-sheet hover:bg-tile-hover",
                                     )}
                                   >
                                     <img
@@ -757,7 +757,7 @@ export function OutfitTurnItem({
                                 );
                               })}
                             </motion.div>
-                            <span className="text-micro text-ink-sheet text-center">
+                            <span className="text-micro text-on-sheet text-center">
                               Pick an option to keep chatting
                             </span>
                           </motion.div>

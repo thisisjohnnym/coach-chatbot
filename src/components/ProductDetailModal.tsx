@@ -55,7 +55,7 @@ export function ProductDetailModal({
         transition: TRANSITION_PICKER_CLOSE,
       }}
       onClick={onClose}
-      className="stack-cell pointer-events-auto w-full h-full min-h-0 bg-surface-modal-scrim backdrop-blur-subtle px-16 pt-safe-modal pb-safe-modal flex items-center justify-center overflow-hidden"
+      className="stack-cell pointer-events-auto w-full h-full min-h-0 bg-scrim-modal backdrop-blur-subtle px-16 pt-safe-modal pb-safe-modal flex items-center justify-center overflow-hidden"
     >
       <motion.div
         role="dialog"
@@ -77,10 +77,10 @@ export function ProductDetailModal({
           transition: TRANSITION_PICKER_CLOSE,
         }}
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-390 max-h-modal min-w-0 min-h-0 bg-surface rounded-tile overflow-hidden flex flex-col shadow-fab"
+        className="w-full max-w-390 max-h-modal min-w-0 min-h-0 bg-paper rounded-lg overflow-hidden flex flex-col shadow-fab"
       >
         {/* Top bar — same type as product name in this overlay */}
-        <Cluster className="pt-14 pb-10 px-14 gap-8 justify-between bg-surface shrink-0 min-w-0">
+        <Cluster className="pt-14 pb-10 px-14 gap-8 justify-between bg-paper shrink-0 min-w-0">
           <h3
             id="product-detail-title"
             className="text-subhead font-medium text-ink tracking-xs m-0 min-w-0 truncate"
@@ -90,7 +90,7 @@ export function ProductDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-40 h-40 -mr-2 shrink-0 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none hover:bg-surface-muted"
+            className="w-40 h-40 -mr-2 shrink-0 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none hover:bg-well"
           >
             <img
               src="/assets/figma/icon-close-modal.svg"
@@ -104,7 +104,7 @@ export function ProductDetailModal({
 
         {/* Scrollable product body */}
         <div className="flex-1 min-h-0 min-w-0 overflow-y-auto sheet-scrollbar flex flex-col">
-          <Box className="w-full bg-surface-muted shrink-0">
+          <Box className="w-full bg-well shrink-0">
             <img
               src={bag.image}
               alt={bag.name}
@@ -112,7 +112,7 @@ export function ProductDetailModal({
             />
           </Box>
 
-          <Stack className="p-16 gap-14 bg-surface">
+          <Stack className="p-16 gap-14 bg-paper">
             <Stack className="gap-6">
               <Box className="flex flex-row items-start justify-between gap-12">
                 <h4 className="text-subhead font-medium text-ink tracking-xs text-balance m-0">
@@ -122,12 +122,12 @@ export function ProductDetailModal({
                   {bag.priceFormatted}
                 </span>
               </Box>
-              <p className="text-caption text-ink-charcoal tracking-xs text-pretty m-0">
+              <p className="text-caption text-ink-soft tracking-xs text-pretty m-0">
                 {bag.specs.summaryNote}
               </p>
             </Stack>
 
-            <Stack className="border-t border-border-faint pt-10 gap-8">
+            <Stack className="border-t border-line-faint pt-10 gap-8">
               {specItems.map((item) => (
                 <Box
                   key={item.label}
@@ -144,16 +144,16 @@ export function ProductDetailModal({
         </div>
 
         {/* Bottom CTA actions */}
-        <Stack className="px-16 pt-10 pb-16 gap-8 border-t border-border-faint bg-surface shrink-0">
+        <Stack className="px-16 pt-10 pb-16 gap-8 border-t border-line-faint bg-paper shrink-0">
           <button
             type="button"
             aria-pressed={isInBag}
             onClick={() => onToggleBag(bag)}
             className={clsx(
-              "w-full h-42 px-16 rounded-pill flex flex-row items-center justify-center gap-8 text-caption font-medium tracking-xs press-scale motion-reduce:transition-none",
+              "w-full h-42 px-16 rounded-full flex flex-row items-center justify-center gap-8 text-caption font-medium tracking-xs press-scale motion-reduce:transition-none",
               isInBag
-                ? "bg-ink-charcoal text-ink-inverse"
-                : "bg-ink text-ink-inverse",
+                ? "bg-ink-soft text-paper"
+                : "bg-ink text-paper",
             )}
           >
             <LayerGrid className="w-16 h-16 place-items-center shrink-0">
@@ -193,7 +193,7 @@ export function ProductDetailModal({
           <button
             type="button"
             onClick={() => onCompareBag(bag)}
-            className="w-full h-38 px-16 rounded-pill bg-surface text-ink border border-border-chip hover:bg-surface-muted flex flex-row items-center justify-center gap-6 text-caption tracking-xs press-scale motion-reduce:transition-none"
+            className="w-full h-38 px-16 rounded-full bg-paper text-ink border border-line-bold hover:bg-well flex flex-row items-center justify-center gap-6 text-caption tracking-xs press-scale motion-reduce:transition-none"
           >
             Compare with another bag
           </button>

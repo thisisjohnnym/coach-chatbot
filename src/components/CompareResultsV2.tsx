@@ -8,7 +8,6 @@ import {
   staggerCardsVariants,
 } from "../motion/presets";
 import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
-import { ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT } from "./V2ChatParts";
 
 /**
  * v2 compare results (audit row 3, variant A, as edited in Figma 2371:14801): shared spec rows + neutral split verdict.
@@ -21,7 +20,6 @@ export interface CompareResultsV2Props {
   slotB: BagProduct;
   feedback: "up" | "down" | null;
   bagIdsInCart: string[];
-  followUpQuestion: string;
   onOpenPicker: (turnId: string, slot: "A" | "B") => void;
   onToggleBagItem?: (bag: BagProduct) => void;
   onViewBagDetails?: (bag: BagProduct) => void;
@@ -67,7 +65,6 @@ export function CompareResultsV2({
   slotB,
   feedback,
   bagIdsInCart,
-  followUpQuestion,
   onOpenPicker,
   onToggleBagItem,
   onViewBagDetails,
@@ -103,86 +100,134 @@ export function CompareResultsV2({
 
   return (
     <>
-      {/* 2. Side-by-side cards: body opens details, chip changes the bag */}
+      {/* 2. Side-by-side cards: body opens details, chip changes the bag, ATB button below */}
       <motion.div
         variants={staggerCardsVariants}
         className="flex flex-row gap-10 w-full"
       >
-        {slots.map(({ slot, bag }) => (
-          <motion.div
-            key={slot}
-            variants={blurScaleVariants}
-            className="flex-1 min-w-0 stack-grid"
-          >
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={bag.id}
-                variants={compareSlotSwapVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                className="stack-cell w-full stack-grid"
-              >
-                <button
-                  type="button"
-                  aria-label={`View details for ${bag.name}`}
-                  onClick={() => onViewBagDetails?.(bag)}
-                  className="stack-cell w-full bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+        {slots.map(({ slot, bag }) => {
+          const isInBag = bagIdsInCart.includes(bag.id);
+          return (
+            <motion.div
+              key={slot}
+              variants={blurScaleVariants}
+              className="flex-1 min-w-0 stack-grid"
+            >
+              <AnimatePresence initial={false}>
+                <motion.div
+                  key={bag.id}
+                  variants={compareSlotSwapVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  className="stack-cell w-full bg-paper rounded-md overflow-hidden flex flex-col shadow-bubble"
                 >
-                  <LayerGrid className="w-full h-100 bg-surface-photo overflow-hidden shrink-0">
-                    <img
-                      src={bag.image}
-                      alt=""
-                      className="stack-cell w-full h-full object-contain"
-                    />
+                  <LayerGrid className="w-full">
+                    <button
+                      type="button"
+                      aria-label={`View details for ${bag.name}`}
+                      onClick={() => onViewBagDetails?.(bag)}
+                      className="stack-cell w-full bg-paper flex flex-col text-left press-scale motion-reduce:transition-none"
+                    >
+                      <LayerGrid className="w-full h-100 bg-photo overflow-hidden shrink-0">
+                        <img
+                          src={bag.image}
+                          alt=""
+                          className="stack-cell w-full h-full object-contain"
+                        />
+                      </LayerGrid>
+                      <Stack className="px-10 pt-8 pb-8 gap-2 bg-paper w-full min-w-0">
+                        <p className="text-caption font-medium text-ink truncate m-0">{bag.name}</p>
+                        <p className="text-caption text-ink tabular-nums m-0">
+                          {bag.priceFormatted}
+                        </p>
+                      </Stack>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Change ${bag.name} in compare slot`}
+                      onClick={() => onOpenPicker(turnId, slot)}
+                      className="stack-cell self-start justify-self-end m-8 py-5 pl-8 pr-10 rounded-full bg-paper text-ink text-micro font-medium tracking-xs flex flex-row items-center gap-4 press-scale motion-reduce:transition-none"
+                    >
+                      <img
+                        src="/assets/figma/icon-change-black.svg"
+                        alt=""
+                        width={12}
+                        height={12}
+                        className="w-12 h-12 max-w-none"
+                      />
+                      <span>Change</span>
+                    </button>
                   </LayerGrid>
-                  <Stack className="px-10 pt-8 pb-9 gap-2 bg-surface w-full min-w-0">
-                    <p className="text-caption font-medium text-ink truncate m-0">{bag.name}</p>
-                    <p className="text-caption text-ink tabular-nums m-0">
-                      {bag.priceFormatted}
-                    </p>
-                  </Stack>
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Change ${bag.name} in compare slot`}
-                  onClick={() => onOpenPicker(turnId, slot)}
-                  className="stack-cell self-start justify-self-end m-8 py-5 pl-8 pr-10 rounded-pill bg-surface text-ink text-micro font-medium tracking-xs flex flex-row items-center gap-4 press-scale motion-reduce:transition-none"
-                >
-                  <img
-                    src="/assets/figma/icon-change-black.svg"
-                    alt=""
-                    width={12}
-                    height={12}
-                    className="w-12 h-12 max-w-none"
-                  />
-                  <span>Change</span>
-                </button>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-        ))}
+
+                  <Box className="px-8 pb-8 pt-2 bg-paper w-full">
+                    <button
+                      type="button"
+                      aria-pressed={isInBag}
+                      aria-label={
+                        isInBag
+                          ? `Remove ${bag.shortName} from bag`
+                          : `Add ${bag.shortName} to bag`
+                      }
+                      onClick={() => onToggleBagItem?.(bag)}
+                      className={clsx(
+                        "w-full h-36 px-10 rounded-full flex flex-row items-center justify-center gap-6 text-caption font-medium tracking-xs press-scale motion-reduce:transition-none",
+                        isInBag
+                          ? "bg-ink-soft text-paper"
+                          : "bg-ink text-paper",
+                      )}
+                    >
+                      <LayerGrid className="w-15 h-15 place-items-center shrink-0">
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.img
+                            key={isInBag ? "added-check" : "bag-icon"}
+                            variants={contextualIconVariants}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                            src={
+                              isInBag
+                                ? "/assets/figma/icon-check-white.svg"
+                                : "/assets/figma/icon-bag-white.svg"
+                            }
+                            alt=""
+                            width={15}
+                            height={15}
+                            className="stack-cell w-15 h-15"
+                          />
+                        </AnimatePresence>
+                      </LayerGrid>
+                      <span className="truncate">
+                        {isInBag ? "Added" : "Add to bag"}
+                      </span>
+                    </button>
+                  </Box>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+          );
+        })}
       </motion.div>
 
       {/* 3. Shared spec rows: one label per row, both values beneath */}
       <motion.div
         variants={staggerCardsVariants}
-        className="flex flex-col w-full text-ink-sheet"
+        className="flex flex-col w-full text-on-sheet"
       >
         {specRows.map((row) => (
           <motion.div
             key={row.label}
             variants={blurScaleVariants}
-            className="flex flex-col gap-6 pt-8 pb-10 border-b border-border-divider/50"
+            className="flex flex-col gap-6 pt-8 pb-10 border-b border-line-divider/50"
           >
-            <span className="text-micro font-medium uppercase tracking-items text-ink-sheet-muted">
+            <span className="text-micro font-medium uppercase tracking-lg text-on-sheet-muted">
               {row.label}
             </span>
             <Box className="flex flex-row gap-14 w-full">
-              <span className="flex-1 min-w-0 text-caption text-ink-sheet">
+              <span className="flex-1 min-w-0 text-caption text-on-sheet">
                 {row.valueA}
               </span>
-              <span className="flex-1 min-w-0 text-caption text-ink-sheet">
+              <span className="flex-1 min-w-0 text-caption text-on-sheet">
                 {row.valueB}
               </span>
             </Box>
@@ -197,7 +242,7 @@ export function CompareResultsV2({
       >
         <motion.div
           variants={blurScaleVariants}
-          className="w-full bg-surface-glass border border-border-glass-soft/30 rounded-bubble p-12 flex flex-col gap-6 text-ink-sheet"
+          className="w-full bg-glass border border-line-glass-soft/30 rounded-xl p-12 flex flex-col gap-6 text-on-sheet"
         >
           <span className="text-caption font-medium tracking-xs">
             AI Verdict · Which fits you better?
@@ -205,7 +250,7 @@ export function CompareResultsV2({
           <p className="text-micro tracking-xs text-pretty m-0">• {verdict.a}</p>
           <p className="text-micro tracking-xs text-pretty m-0">• {verdict.b}</p>
           <Cluster className="gap-5">
-            <span className="text-micro text-ink-sheet-muted">
+            <span className="text-micro text-on-sheet-muted">
               How was my answer?
             </span>
             <Cluster>
@@ -230,8 +275,8 @@ export function CompareResultsV2({
                   aria-pressed={feedback === vote}
                   onClick={() => onFeedback(turnId, vote)}
                   className={clsx(
-                    "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
-                    feedback === vote ? "bg-surface-active" : "hover:bg-surface-glass",
+                    "w-34 h-34 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none",
+                    feedback === vote ? "bg-active" : "hover:bg-glass",
                   )}
                 >
                   <img
@@ -245,64 +290,6 @@ export function CompareResultsV2({
               ))}
             </Cluster>
           </Cluster>
-        </motion.div>
-
-        <motion.div
-          variants={blurScaleVariants}
-          className="flex flex-row gap-10 w-full"
-        >
-          {slots.map(({ slot, bag }) => {
-            const isInBag = bagIdsInCart.includes(bag.id);
-            return (
-              <button
-                key={slot}
-                type="button"
-                aria-pressed={isInBag}
-                aria-label={
-                  isInBag
-                    ? `Remove ${bag.shortName} from bag`
-                    : `Add ${bag.shortName} to bag`
-                }
-                onClick={() => onToggleBagItem?.(bag)}
-                className={clsx(
-                  "flex-1 min-w-0 h-40 px-10 rounded-pill border flex flex-row items-center justify-center gap-6 text-caption tracking-xs shadow-bubble press-scale motion-reduce:transition-none",
-                  isInBag
-                    ? "bg-ink text-ink-inverse border-border-glass"
-                    : "bg-surface text-ink border-surface",
-                )}
-              >
-                <LayerGrid className="w-15 h-15 place-items-center shrink-0">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.img
-                      key={isInBag ? "added-check" : "bag-icon"}
-                      variants={contextualIconVariants}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      src={
-                        isInBag
-                          ? "/assets/figma/icon-check-white.svg"
-                          : "/assets/figma/icon-bag-black.svg"
-                      }
-                      alt=""
-                      width={15}
-                      height={15}
-                      className="stack-cell w-15 h-15"
-                    />
-                  </AnimatePresence>
-                </LayerGrid>
-                <span className="truncate">
-                  {isInBag ? "Added" : `Add ${bag.shortName}`}
-                </span>
-              </button>
-            );
-          })}
-        </motion.div>
-
-        <motion.div variants={blurScaleVariants} className="w-full">
-          <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, BUBBLE_TEXT)}>
-            {followUpQuestion}
-          </Box>
         </motion.div>
       </motion.div>
     </>

@@ -108,11 +108,11 @@ function TypingIndicatorPill() {
       <Box
         role="status"
         aria-label="Coach AI is typing"
-        className="bg-surface rounded-pill h-22 px-10 flex flex-row items-center gap-4 shadow-bubble"
+        className="bg-paper rounded-full h-22 px-10 flex flex-row items-center gap-4 shadow-bubble"
       >
-        <span className="size-4 rounded-pill bg-ink animate-dot-1" />
-        <span className="size-4 rounded-pill bg-ink animate-dot-2" />
-        <span className="size-4 rounded-pill bg-ink animate-dot-3" />
+        <span className="size-4 rounded-full bg-ink animate-dot-1" />
+        <span className="size-4 rounded-full bg-ink animate-dot-2" />
+        <span className="size-4 rounded-full bg-ink animate-dot-3" />
       </Box>
     </Stack>
   );
@@ -313,15 +313,15 @@ export function ChatThreadView({
 
     if (!newlyComparedTurnId || !scrollEl) return;
 
-    const confirmGroupEl = choiceGroupRefs.current.get(
-      `${newlyComparedTurnId}:confirm`,
-    );
-    if (!confirmGroupEl) return;
+    const scrollTargetEl =
+      choiceGroupRefs.current.get(`${newlyComparedTurnId}:results`) ??
+      choiceGroupRefs.current.get(`${newlyComparedTurnId}:confirm`);
+    if (!scrollTargetEl) return;
 
     const rafId = window.requestAnimationFrame(() => {
       const targetTop =
         scrollEl.scrollTop +
-        (confirmGroupEl.getBoundingClientRect().top -
+        (scrollTargetEl.getBoundingClientRect().top -
           scrollEl.getBoundingClientRect().top) -
         8;
       scrollEl.scrollTo({
@@ -564,7 +564,7 @@ export function ChatThreadView({
                         },
                       }}
                       exit={blurScaleVariants.exit as TargetAndTransition}
-                      className={clsx("self-end p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210", USER_BUBBLE_SURFACE)}
+                      className={clsx("self-end p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs max-w-210", USER_BUBBLE_SURFACE)}
                     >
                     <p className={clsx(BUBBLE_TEXT, "tracking-xs text-balance m-0")}>
                       {turn.userPrompt}
@@ -639,7 +639,7 @@ export function ChatThreadView({
                               className="flex flex-col gap-5 items-start max-w-full min-w-0"
                             >
                             <AssistantLabel />
-                            <Stack className={clsx("w-296 max-w-full bg-surface p-10 gap-10", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW)}>
+                            <Stack className={clsx("w-296 max-w-full bg-paper p-10 gap-10", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW)}>
                               {turn.reply.leadParagraphs.map(
                                 (paragraph, idx) => (
                                   <p
@@ -656,7 +656,7 @@ export function ChatThreadView({
                             {turn.reply.bags && turn.reply.bags.length > 0 && (
                               <motion.div
                                 variants={staggerCardsVariants}
-                                className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar py-2"
+                                className="grid grid-cols-3 gap-8 w-full min-w-0 py-2"
                               >
                                 {turn.reply.bags.map((bag) => IS_V2 ? (
                                   <V2BagCard
@@ -670,9 +670,9 @@ export function ChatThreadView({
                                     type="button"
                                     variants={blurScaleVariants}
                                     onClick={() => onInspectBag?.(bag)}
-                                    className="w-132 shrink-0 bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+                                    className="min-w-0 w-full bg-paper rounded-md overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
                                   >
-                                    <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
+                                    <LayerGrid className="w-full h-176 bg-well overflow-hidden">
                                       <img
                                         src={bag.image}
                                         alt={bag.name}
@@ -684,7 +684,7 @@ export function ChatThreadView({
                                       alt=""
                                       className="w-full h-2 object-cover"
                                     />
-                                    <Stack className="p-10 gap-4 bg-surface w-full">
+                                    <Stack className="p-10 gap-4 bg-paper w-full">
                                       <p className="text-caption text-ink truncate m-0">
                                         {bag.name}
                                       </p>
@@ -706,7 +706,7 @@ export function ChatThreadView({
                           {turn.reply.bags && turn.reply.bags.length > 0 && (
                               <motion.div
                                 variants={staggerCardsVariants}
-                                className="flex flex-row gap-8 w-full min-w-0 overflow-x-auto no-scrollbar pb-2"
+                                className="grid grid-cols-3 gap-8 w-full min-w-0 pb-2"
                               >
                                 {turn.reply.bags.map((bag) => IS_V2 ? (
                                   <V2BagCard
@@ -720,9 +720,9 @@ export function ChatThreadView({
                                     type="button"
                                     variants={blurScaleVariants}
                                     onClick={() => onInspectBag?.(bag)}
-                                    className="w-132 shrink-0 bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+                                    className="min-w-0 w-full bg-paper rounded-md overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
                                   >
-                                    <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
+                                    <LayerGrid className="w-full h-176 bg-well overflow-hidden">
                                       <img
                                         src={bag.image}
                                         alt={bag.name}
@@ -734,7 +734,7 @@ export function ChatThreadView({
                                       alt=""
                                       className="w-full h-2 object-cover"
                                     />
-                                    <Stack className="p-10 gap-4 bg-surface w-full">
+                                    <Stack className="p-10 gap-4 bg-paper w-full">
                                       <p className="text-caption text-ink truncate m-0">
                                         {bag.name}
                                       </p>
@@ -763,9 +763,9 @@ export function ChatThreadView({
                                 onClick={() =>
                                   onSelectUgcClip?.(turn.id, clip.id)
                                 }
-                                className="w-132 shrink-0 rounded-card overflow-hidden press-scale motion-reduce:transition-none shadow-bubble"
+                                className="w-132 shrink-0 rounded-md overflow-hidden press-scale motion-reduce:transition-none shadow-bubble"
                               >
-                                <LayerGrid className="w-full aspect-picker-card bg-surface-muted overflow-hidden">
+                                <LayerGrid className="w-full aspect-picker-card bg-well overflow-hidden">
                                   <img
                                     src={clip.image}
                                     alt={clip.alt}
@@ -796,7 +796,7 @@ export function ChatThreadView({
                             variants={blurScaleVariants}
                             className="flex flex-col gap-5 items-start max-w-full min-w-0"
                           >
-                          <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+                          <Box className={clsx("w-296 max-w-full bg-paper p-10 text-ink tracking-xs text-balance", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                             <p className="m-0">{turn.reply.followUpNote}</p>
                             </Box>
                           </motion.div>
@@ -813,13 +813,13 @@ export function ChatThreadView({
                             );
 
                             return (
-                              <Box className="w-296 max-w-full bg-surface p-10 rounded-bubble shadow-bubble flex flex-col gap-10">
+                              <Box className="w-296 max-w-full bg-paper p-10 rounded-xl shadow-bubble flex flex-col gap-10">
                                 <button
                                   type="button"
                                   onClick={() => onViewBagDetails?.(featuredBag)}
                                   className="w-full flex flex-row items-center gap-10 text-left press-scale motion-reduce:transition-none"
                                 >
-                                  <Box className="w-64 h-76 rounded-card bg-surface-muted overflow-hidden image-outline shrink-0">
+                                  <Box className="w-64 h-76 rounded-md bg-well overflow-hidden image-outline shrink-0">
                                     <img
                                       src={featuredBag.image}
                                       alt={featuredBag.name}
@@ -851,10 +851,10 @@ export function ChatThreadView({
                                     }
                                     onClick={() => onToggleBagItem?.(featuredBag)}
                                     className={clsx(
-                                      "flex-1 min-w-0 h-40 px-10 rounded-pill flex flex-row items-center justify-center gap-5 text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
+                                      "flex-1 min-w-0 h-40 px-10 rounded-full flex flex-row items-center justify-center gap-5 text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
                                       isFeaturedInBag
-                                        ? "bg-ink-charcoal text-ink-inverse"
-                                        : "bg-ink text-ink-inverse",
+                                        ? "bg-ink-soft text-paper"
+                                        : "bg-ink text-paper",
                                     )}
                                   >
                                     <LayerGrid className="w-15 h-15 place-items-center shrink-0">
@@ -896,7 +896,7 @@ export function ChatThreadView({
                                   <button
                                     type="button"
                                     onClick={() => onViewBagDetails?.(featuredBag)}
-                                    className="flex-1 min-w-0 h-40 px-10 rounded-pill bg-surface text-ink border border-border-chip hover:bg-surface-muted flex flex-row items-center justify-center text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none"
+                                    className="flex-1 min-w-0 h-40 px-10 rounded-full bg-paper text-ink border border-line-bold hover:bg-well flex flex-row items-center justify-center text-caption font-medium tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none"
                                   >
                                     View details
                                   </button>
@@ -906,7 +906,7 @@ export function ChatThreadView({
                           })()}
 
                           <Cluster className="gap-5 pt-2">
-                            <span className="text-micro text-ink-sheet">
+                            <span className="text-micro text-on-sheet">
                               How was my answer?
                             </span>
                             <Cluster>
@@ -917,10 +917,10 @@ export function ChatThreadView({
                                 onClick={() => onFeedback(turn.id, "up")}
                                 className={clsx(
                                   IS_V2 ? "w-28 h-28" : "w-34 h-34",
-                                  "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                                  "rounded-full flex items-center justify-center press-scale motion-reduce:transition-none",
                                   turn.feedback === "up"
-                                    ? "bg-surface-active"
-                                    : "hover:bg-surface-glass",
+                                    ? "bg-active"
+                                    : "hover:bg-glass",
                                 )}
                               >
                                 <img
@@ -941,10 +941,10 @@ export function ChatThreadView({
                                 onClick={() => onFeedback(turn.id, "down")}
                                 className={clsx(
                                   IS_V2 ? "w-28 h-28" : "w-34 h-34",
-                                  "rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                                  "rounded-full flex items-center justify-center press-scale motion-reduce:transition-none",
                                   turn.feedback === "down"
-                                    ? "bg-surface-active"
-                                    : "hover:bg-surface-glass",
+                                    ? "bg-active"
+                                    : "hover:bg-glass",
                                 )}
                               >
                                 <img
@@ -1026,10 +1026,10 @@ export function ChatThreadView({
                                         onSelectOption(turn.id, opt)
                                       }
                                       className={clsx(
-                                        "flex-1 min-w-0 p-10 min-h-112 rounded-tile border border-border-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
+                                        "flex-1 min-w-0 p-10 min-h-112 rounded-lg border border-line-glass flex flex-col justify-between gap-12 text-left press-scale motion-reduce:transition-none",
                                         isSelected
-                                          ? "bg-surface-user text-ink-user"
-                                          : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
+                                          ? "bg-user text-on-user"
+                                          : "bg-tile text-on-sheet hover:bg-tile-hover",
                                       )}
                                     >
                                       <img
@@ -1049,7 +1049,7 @@ export function ChatThreadView({
                                   );
                                 })}
                               </motion.div>
-                              <span className="text-micro text-ink-sheet text-center">
+                              <span className="text-micro text-on-sheet text-center">
                                 Pick an option to keep chatting
                               </span>
                             </motion.div>
@@ -1089,9 +1089,9 @@ export function ChatThreadView({
               exit="exit"
               onClick={handleScrollDownCue}
               className={clsx(
-                "pointer-events-auto w-40 h-40 rounded-pill shadow-scroll-cue flex items-center justify-center press-scale motion-reduce:transition-none",
+                "pointer-events-auto w-40 h-40 rounded-full shadow-scroll-cue flex items-center justify-center press-scale motion-reduce:transition-none",
                 // v2: always a white circle with the dark arrow, centered, in both themes
-                IS_V2 ? "bg-surface" : "bg-surface-user",
+                IS_V2 ? "bg-paper" : "bg-user",
               )}
             >
               <img

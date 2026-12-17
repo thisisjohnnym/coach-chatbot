@@ -16,5 +16,8 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Figma Code Connect templates import the virtual "figma" module, which only the
+  // Code Connect CLI resolves. They are typechecked by src/figma/tsconfig.json.
+  "exclude": ["src/figma"]
 }

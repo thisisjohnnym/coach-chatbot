@@ -14,7 +14,7 @@ export interface OutfitPhotoSourceSheetProps {
   onTrySample: () => void;
 }
 
-const ICON_CLASS = "w-20 h-20 shrink-0 text-ink-sheet";
+const ICON_CLASS = "w-20 h-20 shrink-0 text-on-sheet";
 
 function CameraIcon() {
   return (
@@ -63,7 +63,7 @@ function LockIcon() {
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="w-12 h-12 shrink-0 text-ink-sheet-muted"
+      className="w-12 h-12 shrink-0 text-on-sheet-muted"
     >
       <rect x="5" y="11" width="14" height="9" rx="2" />
       <path d="M8 11V8a4 4 0 0 1 8 0v3" />
@@ -81,7 +81,7 @@ function ChevronIcon() {
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="w-16 h-16 shrink-0 text-ink-sheet-muted"
+      className="w-16 h-16 shrink-0 text-on-sheet-muted"
     >
       <path d="m9 6 6 6-6 6" />
     </svg>
@@ -101,12 +101,12 @@ function SourceRow({
     <button
       type="button"
       onClick={onClick}
-      className="w-full min-h-44 px-10 rounded-tile border border-border-glass-soft bg-surface-glass flex flex-row items-center gap-10 text-left press-scale motion-reduce:transition-none"
+      className="w-full min-h-44 px-10 rounded-lg border border-line-glass-soft bg-glass flex flex-row items-center gap-10 text-left press-scale motion-reduce:transition-none"
     >
-      <span className="w-28 h-28 shrink-0 flex items-center justify-center overflow-hidden rounded-slot">
+      <span className="w-28 h-28 shrink-0 flex items-center justify-center overflow-hidden rounded-sm">
         {leading}
       </span>
-      <span className="flex-1 min-w-0 text-caption text-ink-sheet tracking-xs truncate">
+      <span className="flex-1 min-w-0 text-caption text-on-sheet tracking-xs truncate">
         {label}
       </span>
       <ChevronIcon />
@@ -133,8 +133,8 @@ export function OutfitPhotoSourceSheet({
     >
       <Box className="overflow-hidden min-h-0" inert={!open || undefined}>
         <Box className={spacingClassName}>
-          <Stack className="w-full gap-10 p-12 rounded-tile border border-border-glass bg-surface-tile">
-            <p className="m-0 text-caption font-medium text-ink-sheet tracking-xs">
+          <Stack className="w-full gap-10 p-12 rounded-lg border border-line-glass bg-tile">
+            <p className="m-0 text-caption font-medium text-on-sheet tracking-xs">
               Choose an outfit photo
             </p>
             <Stack className="gap-8">
@@ -164,7 +164,7 @@ export function OutfitPhotoSourceSheet({
             </Stack>
             <Box className="flex flex-row items-start gap-6">
               <LockIcon />
-              <span className="text-micro text-ink-sheet-muted tracking-xs">
+              <span className="text-micro text-on-sheet-muted tracking-xs">
                 Photos are only used to match styles and aren’t saved to your profile.
               </span>
             </Box>

@@ -165,7 +165,7 @@ function ProductPickerModalLegacy({
       animate={{ opacity: 1, transition: TRANSITION_PICKER_SCRIM_OPEN }}
       exit={{ opacity: 0, pointerEvents: "none", transition: TRANSITION_PICKER_CLOSE }}
       onClick={onClose}
-      className="stack-cell w-full h-full min-h-0 bg-surface-modal-scrim backdrop-blur-subtle px-16 pt-16 pb-safe-modal flex items-center justify-center overflow-hidden"
+      className="stack-cell w-full h-full min-h-0 bg-scrim-modal backdrop-blur-subtle px-16 pt-16 pb-safe-modal flex items-center justify-center overflow-hidden"
     >
       <motion.div
         role="dialog"
@@ -187,12 +187,12 @@ function ProductPickerModalLegacy({
           transition: TRANSITION_PICKER_CLOSE,
         }}
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-390 max-h-modal min-w-0 min-h-0 bg-surface rounded-tile overflow-hidden flex flex-col shadow-fab"
+        className="w-full max-w-390 max-h-modal min-w-0 min-h-0 bg-paper rounded-lg overflow-hidden flex flex-col shadow-fab"
       >
-        <Cluster className="pt-14 pb-10 px-14 gap-8 justify-between bg-surface shrink-0 min-w-0">
+        <Cluster className="pt-14 pb-10 px-14 gap-8 justify-between bg-paper shrink-0 min-w-0">
           <h3
             id="product-picker-title"
-            className="text-title text-ink tracking-tight-title font-normal text-balance m-0 min-w-0"
+            className="text-title text-ink tracking-tight font-normal text-balance m-0 min-w-0"
           >
             Select a product to compare
           </h3>
@@ -200,7 +200,7 @@ function ProductPickerModalLegacy({
           <button
             type="button"
             onClick={onClose}
-            className="w-40 h-40 -mr-2 shrink-0 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none hover:bg-surface-muted"
+            className="w-40 h-40 -mr-2 shrink-0 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none hover:bg-well"
           >
             <img
               src="/assets/figma/icon-close-modal.svg"
@@ -238,14 +238,14 @@ function ProductPickerModalLegacy({
                     }
                   }}
                   className={clsx(
-                    "min-w-0 bg-surface rounded-card overflow-hidden flex flex-col text-left border",
+                    "min-w-0 bg-paper rounded-md overflow-hidden flex flex-col text-left border",
                     isPicked
-                      ? "border-border-strong ring-1 ring-border-strong cursor-default"
+                      ? "border-ink ring-1 ring-ink cursor-default"
                       : "border-transparent press-scale motion-reduce:transition-none",
                   )}
                 >
                   <Box className="w-full min-w-0 flex flex-col">
-                    <LayerGrid className="w-full aspect-picker-card bg-surface-muted overflow-hidden shrink-0 image-outline">
+                    <LayerGrid className="w-full aspect-picker-card bg-well overflow-hidden shrink-0 image-outline">
                       <img
                         src={bag.image}
                         alt={bag.name}
@@ -253,12 +253,12 @@ function ProductPickerModalLegacy({
                       />
                       <Layer
                         className={clsx(
-                          "self-start justify-self-start m-4 max-w-full px-6 py-2 rounded-pill font-roman text-micro tracking-xs truncate pointer-events-none",
-                          badge === "Picked" && "bg-ink text-ink-inverse",
+                          "self-start justify-self-start m-4 max-w-full px-6 py-2 rounded-full font-roman text-micro tracking-xs truncate pointer-events-none",
+                          badge === "Picked" && "bg-ink text-paper",
                           badge === "Viewed" &&
-                            "bg-surface/95 backdrop-blur-subtle text-ink border border-border-chip shadow-bubble",
+                            "bg-paper/95 backdrop-blur-subtle text-ink border border-line-bold shadow-bubble",
                           badge === "Recommended" &&
-                            "bg-surface/90 backdrop-blur-subtle text-ink-charcoal border border-border-subtle",
+                            "bg-paper/90 backdrop-blur-subtle text-ink-soft border border-line",
                         )}
                       >
                         {badge}

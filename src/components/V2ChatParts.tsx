@@ -12,16 +12,16 @@ import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
 
 /** Coach AI text bubble corners. v2 mirrors the user bubble: sharp corner on the speaker's side (top-left). */
 export const ASSISTANT_BUBBLE_SHAPE = IS_V2
-  ? "rounded-tl-sharp rounded-tr-bubble rounded-br-bubble rounded-bl-bubble"
-  : "rounded-bubble";
+  ? "rounded-tl-xs rounded-tr-xl rounded-br-xl rounded-bl-xl"
+  : "rounded-xl";
 
 /** Drop shadow on Coach AI message bubbles. v2 sits flat. */
 export const ASSISTANT_BUBBLE_SHADOW = IS_V2 ? "" : "shadow-bubble";
 
 /** User bubble fill. v2 uses quiet glass so it reads apart from the white Coach AI bubbles and product cards. */
 export const USER_BUBBLE_SURFACE = IS_V2
-  ? "bg-surface-glass text-ink-sheet border border-border-glass-soft"
-  : "bg-surface-user text-ink-user shadow-bubble";
+  ? "bg-glass text-on-sheet border border-line-glass-soft"
+  : "bg-user text-on-user shadow-bubble";
 
 /** Body text inside user and Coach AI bubbles. v2 reads at 14px. */
 export const BUBBLE_TEXT = IS_V2 ? "text-body" : "text-caption";
@@ -36,7 +36,7 @@ export function AssistantLabel({
 }) {
   if (!IS_V2) {
     return (
-      <span className={clsx("text-micro", muted ? "text-ink-sheet-muted" : "text-ink-sheet")}>
+      <span className={clsx("text-micro", muted ? "text-on-sheet-muted" : "text-on-sheet")}>
         {label}
       </span>
     );
@@ -50,15 +50,15 @@ export function AssistantLabel({
         height={14}
         className="w-14 h-14 shrink-0 icon-sheet-fg motion-reduce:transition-none"
       />
-      <span className="text-caption font-medium text-ink-sheet tracking-xs">{label}</span>
+      <span className="text-caption font-medium text-on-sheet tracking-xs">{label}</span>
     </Cluster>
   );
 }
 
-/** v2: small "why it matches" pill that sits above a recommendation card. */
+/** v2: small "why it matches" pill integrated into the top of a recommendation card. */
 export function MatchTagPill({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center h-20 px-8 rounded-pill bg-surface text-ink text-micro font-medium tracking-xs whitespace-nowrap shadow-bubble">
+    <span className="inline-flex items-center justify-center max-w-full px-8 py-5 rounded-full bg-paper text-ink text-micro leading-none font-medium tracking-xs truncate border border-line">
       {label}
     </span>
   );
@@ -77,7 +77,7 @@ export function ColorSwatches({
       {swatches.map((hex) => (
         <span
           key={hex}
-          className="size-10 rounded-pill border border-border-subtle shrink-0"
+          className="size-10 rounded-full border border-line shrink-0"
           // design-system-escape: swatch fill is per-product catalog data, not a design token
           style={{ backgroundColor: hex }}
         />
@@ -91,7 +91,7 @@ export function ColorSwatches({
   );
 }
 
-/** v2: match tag above, name may wrap to 2 lines, swatches under the price. Same 132px card width as v1. */
+/** v2: match tag integrated at top of card, name may wrap to 2 lines, swatches under the price. Responsive grid item. */
 export function V2BagCard({
   bag,
   onInspect,
@@ -104,27 +104,29 @@ export function V2BagCard({
   return (
     <motion.div
       variants={blurScaleVariants}
-      className="w-132 shrink-0 flex flex-col gap-6 items-start"
+      className="min-w-0 flex flex-col"
     >
-      <MatchTagPill label={meta?.matchTag ?? bag.specs.style} />
       <button
         type="button"
         onClick={() => onInspect?.(bag)}
-        className="w-full bg-surface rounded-card overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+        className="w-full h-full bg-paper rounded-md overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
       >
-        <LayerGrid className="w-full h-176 bg-surface-muted overflow-hidden">
+        <LayerGrid className="w-full h-160 bg-well overflow-hidden">
           <img
             src={bag.image}
             alt={bag.name}
-            className="stack-cell w-full h-176 object-cover"
+            className="stack-cell w-full h-160 object-cover"
           />
+          <Box className="stack-cell self-start justify-self-center pt-8 px-4 max-w-full">
+            <MatchTagPill label={meta?.matchTag ?? bag.specs.style} />
+          </Box>
         </LayerGrid>
         <img
           src="/assets/figma/card-slider-bar.svg"
           alt=""
           className="w-full h-2 object-cover"
         />
-        <Stack className="p-10 gap-4 bg-surface w-full">
+        <Stack className="p-8 gap-4 bg-paper w-full flex-1">
           <p className="text-caption text-ink line-clamp-2 min-h-30 text-pretty m-0">
             {bag.name}
           </p>
@@ -285,7 +287,7 @@ export function V2FollowUpPills({
 
   return (
     <Box className="w-full flex flex-col gap-6 pt-2 min-w-0">
-      <span className="text-micro text-ink-sheet-muted">Best next steps</span>
+      <span className="text-micro text-on-sheet-muted">Best next steps</span>
       <motion.div
         ref={listRef}
         variants={staggerCardsVariants}
@@ -304,11 +306,11 @@ export function V2FollowUpPills({
               aria-pressed={isSelected}
               onClick={() => onSelect(opt)}
               className={clsx(
-                "max-w-full min-h-44 py-10 pl-14 pr-18 rounded-pill border border-border-glass flex flex-row items-center gap-8 text-caption tracking-xs text-left press-scale motion-reduce:transition-none",
+                "max-w-full min-h-44 py-10 pl-14 pr-18 rounded-full border border-line-glass flex flex-row items-center gap-8 text-caption tracking-xs text-left press-scale motion-reduce:transition-none",
                 sweepVars && "pill-light-sweep",
                 isSelected
-                  ? "bg-surface-glass text-ink-sheet"
-                  : "bg-surface-tile text-ink-sheet hover:bg-surface-tile-hover",
+                  ? "bg-glass text-on-sheet"
+                  : "bg-tile text-on-sheet hover:bg-tile-hover",
               )}
               // design-system-escape: per-pill sweep band positions are set from measured layout (see buildPillSweepVars)
               style={sweepVars?.[opt]}

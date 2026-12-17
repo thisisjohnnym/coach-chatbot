@@ -174,7 +174,7 @@ export function ProductPickerSheetV2({
       animate={{ opacity: 1, transition: TRANSITION_PICKER_SCRIM_OPEN }}
       exit={{ opacity: 0, pointerEvents: "none", transition: TRANSITION_PICKER_CLOSE }}
       onClick={onClose}
-      className="stack-cell w-full h-full min-h-0 bg-surface-modal-scrim backdrop-blur-subtle px-16 pt-16 pb-safe-modal flex items-center justify-center overflow-hidden"
+      className="stack-cell w-full h-full min-h-0 bg-scrim-modal backdrop-blur-subtle px-16 pt-16 pb-safe-modal flex items-center justify-center overflow-hidden"
     >
       <motion.div
         ref={dialogRef}
@@ -198,12 +198,12 @@ export function ProductPickerSheetV2({
           transition: TRANSITION_PICKER_CLOSE,
         }}
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-390 max-h-modal min-w-0 min-h-0 bg-surface rounded-tile overflow-hidden flex flex-col shadow-fab outline-none"
+        className="w-full max-w-390 max-h-modal min-w-0 min-h-0 bg-paper rounded-lg overflow-hidden flex flex-col shadow-fab outline-none"
       >
-        <Cluster className="pt-14 pb-10 px-14 gap-8 justify-between bg-surface shrink-0 min-w-0">
+        <Cluster className="pt-14 pb-10 px-14 gap-8 justify-between bg-paper shrink-0 min-w-0">
           <h3
             id="product-picker-title"
-            className="text-subhead text-ink tracking-tight-title font-normal text-balance m-0 min-w-0"
+            className="text-subhead text-ink tracking-tight font-normal text-balance m-0 min-w-0"
           >
             Select bags to compare ({selectedCount}/2)
           </h3>
@@ -212,7 +212,7 @@ export function ProductPickerSheetV2({
             type="button"
             aria-label="Close product picker"
             onClick={onClose}
-            className="w-40 h-40 -mr-2 shrink-0 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none hover:bg-surface-muted"
+            className="w-40 h-40 -mr-2 shrink-0 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none hover:bg-well"
           >
             <img
               src="/assets/figma/icon-close-modal.svg"
@@ -238,10 +238,10 @@ export function ProductPickerSheetV2({
                 aria-pressed={isActive}
                 onClick={() => setFilter(chip.id)}
                 className={clsx(
-                  "h-28 px-10 shrink-0 rounded-pill border text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
+                  "h-28 px-10 shrink-0 rounded-full border text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
                   isActive
-                    ? "bg-ink text-ink-inverse border-border-strong"
-                    : "bg-surface text-ink border-border-chip hover:bg-surface-muted",
+                    ? "bg-ink text-paper border-ink"
+                    : "bg-paper text-ink border-line-bold hover:bg-well",
                 )}
               >
                 {chip.label}
@@ -279,14 +279,14 @@ export function ProductPickerSheetV2({
                     setPendingId((current) => (current === bag.id ? null : bag.id))
                   }
                   className={clsx(
-                    "min-w-0 bg-surface rounded-card overflow-hidden flex flex-col text-left border press-scale motion-reduce:transition-none",
+                    "min-w-0 bg-paper rounded-md overflow-hidden flex flex-col text-left border press-scale motion-reduce:transition-none",
                     isSelected
-                      ? "border-border-strong ring-1 ring-border-strong"
-                      : "border-border-subtle",
+                      ? "border-ink ring-1 ring-ink"
+                      : "border-line",
                     isLocked && "cursor-default",
                   )}
                 >
-                  <LayerGrid className="w-full aspect-picker-card bg-surface-muted overflow-hidden shrink-0 image-outline">
+                  <LayerGrid className="w-full aspect-picker-card bg-well overflow-hidden shrink-0 image-outline">
                     <img
                       src={bag.image}
                       alt=""
@@ -294,17 +294,17 @@ export function ProductPickerSheetV2({
                     />
                     <Layer className="self-start justify-self-start m-4 flex flex-col items-start gap-3 pointer-events-none">
                       {isSelected && (
-                        <span className="px-6 py-2 rounded-pill bg-ink text-ink-inverse font-roman text-micro tracking-xs">
+                        <span className="px-6 py-2 rounded-full bg-ink text-paper font-roman text-micro tracking-xs">
                           Picked ✓
                         </span>
                       )}
                       {isRecent && !isSelected && (
-                        <span className="px-6 py-2 rounded-pill bg-surface/95 backdrop-blur-subtle text-ink border border-border-chip shadow-bubble font-roman text-micro tracking-xs">
+                        <span className="px-6 py-2 rounded-full bg-paper/95 backdrop-blur-subtle text-ink border border-line-bold shadow-bubble font-roman text-micro tracking-xs">
                           Viewed
                         </span>
                       )}
                       {isBestMatch && !isSelected && (
-                        <span className="px-6 py-2 rounded-pill bg-surface-recommend text-ink-inverse font-roman text-micro tracking-xs">
+                        <span className="px-6 py-2 rounded-full bg-success text-paper font-roman text-micro tracking-xs">
                           {scoreById.get(bag.id)}% AI match
                         </span>
                       )}
@@ -324,16 +324,16 @@ export function ProductPickerSheetV2({
           )}
         </motion.div>
 
-        <Box className="px-14 pt-10 pb-14 bg-surface border-t border-border-faint shrink-0">
+        <Box className="px-14 pt-10 pb-14 bg-paper border-t border-line-faint shrink-0">
           <button
             type="button"
             disabled={!canApply}
             onClick={handleApply}
             className={clsx(
-              "w-full h-48 px-16 rounded-pill text-body font-medium tracking-xs truncate press-scale motion-reduce:transition-none",
+              "w-full h-48 px-16 rounded-full text-body font-medium tracking-xs truncate press-scale motion-reduce:transition-none",
               canApply
-                ? "bg-ink text-ink-inverse"
-                : "bg-surface-muted text-ink-muted cursor-not-allowed",
+                ? "bg-ink text-paper"
+                : "bg-well text-ink-muted cursor-not-allowed",
             )}
           >
             {ctaLabel}

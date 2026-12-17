@@ -9,16 +9,22 @@ import {
   type ReactNode,
 } from "react";
 
-export type Theme = "light" | "dark";
+export type Theme = "light" | "dark" | "beige";
+
+export const THEMES: readonly Theme[] = ["dark", "light", "beige"];
 
 const STORAGE_KEY = "coach-ai-theme";
 const SWITCH_ATTRIBUTE = "data-theme-switching";
 const SWITCH_WINDOW_MS = 320;
 
+function isTheme(value: unknown): value is Theme {
+  return THEMES.includes(value as Theme);
+}
+
 function readStoredTheme(): Theme {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
+    if (isTheme(stored)) return stored;
   } catch {
     // Storage can be blocked (private mode); fall through to the default.
   }
@@ -33,7 +39,6 @@ export function applyInitialTheme(): void {
 interface ThemeContextValue {
   theme: Theme;
   setTheme: (next: Theme) => void;
-  toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -70,14 +75,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  }, [setTheme, theme]);
-
-  const value = useMemo(
-    () => ({ theme, setTheme, toggleTheme }),
-    [theme, setTheme, toggleTheme],
-  );
+  const value = useMemo(() => ({ theme, setTheme }), [theme, setTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

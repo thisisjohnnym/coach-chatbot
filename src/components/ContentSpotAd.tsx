@@ -7,8 +7,10 @@ import {
   STATEMENT_CAROUSEL_BAGS,
   getCompareSpotCopy,
   getContentSpotAdCopy,
+  DEFAULT_DEMO_USE_CASE,
   type BagProduct,
   type ContentSpotMode,
+  type DemoUseCase,
 } from "../data/catalog";
 import { blurScaleVariants } from "../motion/presets";
 import { Box, Cluster, Layer, LayerGrid, Stack } from "../primitives/Layout";
@@ -16,6 +18,7 @@ import { ParallaxItem, useSpotParallax } from "./SpotParallax";
 
 export interface ContentSpotAdProps {
   mode: ContentSpotMode;
+  useCase?: DemoUseCase;
   dismissed: boolean;
   recentComparePair?: [BagProduct, BagProduct];
   /** Scroll container the spot lives in; drives the scrubbed parallax. */
@@ -66,13 +69,13 @@ function DemoChatAdBody({
       </Layer>
 
       <Layer className="flex flex-col items-center justify-between px-20 py-30 h-460 z-10">
-        <h2 className="w-full max-w-306 text-center text-title text-ink-inverse tracking-sm text-balance">
+        <h2 className="w-full max-w-306 text-center text-title text-paper tracking-sm text-balance">
           Let our AI Expert
           <br />
           help you find exactly what you need
         </h2>
 
-        <LayerGrid className="w-180 max-w-full h-250 bg-surface-portrait overflow-hidden image-outline">
+        <LayerGrid className="w-180 max-w-full h-250 bg-portrait overflow-hidden image-outline">
           <img
             src="/assets/figma/ad-swoop.svg"
             alt=""
@@ -90,7 +93,7 @@ function DemoChatAdBody({
             type="button"
             data-spot-cta="true"
             onClick={() => onOpenAssistant(mode)}
-            className="bg-surface text-ink rounded-pill px-14 py-10 h-38 flex flex-row items-center gap-5 shadow-bubble press-scale"
+            className="bg-paper text-ink rounded-full px-14 py-10 h-38 flex flex-row items-center gap-5 shadow-bubble press-scale"
           >
             <img
               src="/assets/figma/sparkle-black.svg"
@@ -118,7 +121,7 @@ function DemoChatAdBody({
           >
             <Box
               className={clsx(
-                "self-end ml-16 mr-20 mt-157 bg-surface p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp shadow-bubble",
+                "self-end ml-16 mr-20 mt-157 bg-paper p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs shadow-bubble",
                 mode === "compare"
                   ? "max-w-196 flex flex-row items-center gap-6"
                   : "w-181 max-w-full",
@@ -144,9 +147,9 @@ function DemoChatAdBody({
                 mode === "general" ? "ml-56" : "ml-32"
               )}
             >
-              <span className="text-micro text-ink-inverse">Coach AI</span>
+              <span className="text-micro text-paper">Coach AI</span>
 
-              <Box className="max-w-full bg-surface p-8 rounded-bubble shadow-bubble">
+              <Box className="max-w-full bg-paper p-8 rounded-xl shadow-bubble">
                 <p
                   className={clsx(
                     "text-caption text-ink m-0",
@@ -157,10 +160,10 @@ function DemoChatAdBody({
                 </p>
               </Box>
 
-              <Cluster className="bg-surface rounded-pill h-22 px-8 gap-4 shadow-bubble">
-                <span className="size-4 bg-ink rounded-pill animate-dot-1" />
-                <span className="size-4 bg-ink rounded-pill animate-dot-2" />
-                <span className="size-4 bg-ink rounded-pill animate-dot-3" />
+              <Cluster className="bg-paper rounded-full h-22 px-8 gap-4 shadow-bubble">
+                <span className="size-4 bg-ink rounded-full animate-dot-1" />
+                <span className="size-4 bg-ink rounded-full animate-dot-2" />
+                <span className="size-4 bg-ink rounded-full animate-dot-3" />
               </Cluster>
             </Stack>
           </motion.div>
@@ -172,18 +175,20 @@ function DemoChatAdBody({
 
 function PromptCardsAdBody({
   mode,
+  useCase,
   recentComparePair,
   scrollRef,
   onOpenAssistant,
 }: {
   mode: ContentSpotMode;
+  useCase: DemoUseCase;
   recentComparePair: [BagProduct, BagProduct];
   scrollRef?: RefObject<HTMLDivElement | null>;
   onOpenAssistant: (mode: ContentSpotMode, prompt?: string) => void;
 }) {
   const targetRef = useRef<HTMLDivElement | null>(null);
   const parallaxProgress = useSpotParallax(scrollRef, targetRef);
-  const adCopy = getContentSpotAdCopy(mode, recentComparePair);
+  const adCopy = getContentSpotAdCopy(mode, recentComparePair, useCase);
   // Figma assistant ad 2219:49477 shows two floating prompt bubbles over the portrait.
   const floatingPrompts = adCopy.prompts.slice(0, 2);
   // Figma bag was a placeholder — lifestyle for general; scenario bag otherwise.
@@ -225,7 +230,7 @@ function PromptCardsAdBody({
           distance={36}
           className="w-full max-w-306"
         >
-          <h2 className="w-full text-center text-title text-ink-inverse tracking-sm text-balance m-0">
+          <h2 className="w-full text-center text-title text-paper tracking-sm text-balance m-0">
             {adCopy.headlineLines[0]}
             <br />
             {adCopy.headlineLines[1]}
@@ -233,7 +238,7 @@ function PromptCardsAdBody({
         </ParallaxItem>
 
         <ParallaxItem progress={parallaxProgress} order={1} distance={72}>
-          <LayerGrid className="w-213 h-296 bg-surface-portrait overflow-hidden pointer-events-none">
+          <LayerGrid className="w-213 h-296 bg-portrait overflow-hidden pointer-events-none">
             <img
               key={heroImage.src}
               src={heroImage.src}
@@ -249,7 +254,7 @@ function PromptCardsAdBody({
             type="button"
             data-spot-cta="true"
             onClick={() => onOpenAssistant(mode)}
-            className="bg-surface text-ink rounded-pill p-10 flex flex-row items-center gap-4 press-scale motion-reduce:transition-none"
+            className="bg-paper text-ink rounded-full p-10 flex flex-row items-center gap-4 press-scale motion-reduce:transition-none"
           >
             <img
               src="/assets/figma/sparkle-black.svg"
@@ -285,7 +290,7 @@ function PromptCardsAdBody({
                 <button
                   type="button"
                   onClick={() => onOpenAssistant(mode, floatingPrompts[0])}
-                  className="pointer-events-auto w-full bg-surface p-8 rounded-bubble shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-1 motion-reduce:transition-none"
+                  className="pointer-events-auto w-full bg-paper p-8 rounded-xl shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-1 motion-reduce:transition-none"
                 >
                   <img
                     src="/assets/figma/sparkle-black.svg"
@@ -311,7 +316,7 @@ function PromptCardsAdBody({
                 <button
                   type="button"
                   onClick={() => onOpenAssistant(mode, floatingPrompts[1])}
-                  className="pointer-events-auto w-full bg-surface p-8 rounded-bubble shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-2 motion-reduce:transition-none"
+                  className="pointer-events-auto w-full bg-paper p-8 rounded-xl shadow-ad-prompt flex flex-col items-start gap-10 text-left press-scale animate-ad-prompt-float-2 motion-reduce:transition-none"
                 >
                   <img
                     src="/assets/figma/sparkle-black.svg"
@@ -336,6 +341,7 @@ function PromptCardsAdBody({
 
 export function ContentSpotAd({
   mode,
+  useCase = DEFAULT_DEMO_USE_CASE,
   dismissed,
   recentComparePair = DEFAULT_RECENT_COMPARE_BAGS,
   scrollRef,
@@ -354,6 +360,7 @@ export function ContentSpotAd({
         {CONTENT_SPOT_AD_LAYOUT === "prompts" ? (
           <PromptCardsAdBody
             mode={mode}
+            useCase={useCase}
             recentComparePair={recentComparePair}
             scrollRef={scrollRef}
             onOpenAssistant={onOpenAssistant}

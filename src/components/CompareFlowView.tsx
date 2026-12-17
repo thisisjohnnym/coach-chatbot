@@ -235,19 +235,19 @@ export function CompareTurnItem({
             exit="exit"
             onClick={() => onOpenPicker(turn.id, slot)}
             aria-label={`Change ${bag.name} in compare slot`}
-            className="stack-cell w-full h-full min-h-228 bg-surface-muted rounded-slot overflow-hidden stack-grid text-left press-scale motion-reduce:transition-none"
+            className="stack-cell w-full h-full min-h-228 bg-well rounded-sm overflow-hidden stack-grid text-left press-scale motion-reduce:transition-none"
           >
             <Stack className="stack-cell w-full h-full min-h-0">
-              <LayerGrid className="w-full flex-1 min-h-0 bg-surface-muted overflow-hidden">
+              <LayerGrid className="w-full flex-1 min-h-0 bg-well overflow-hidden">
                 <img
                   src={bag.image}
                   alt={bag.name}
                   className="stack-cell w-full h-full object-cover"
                 />
               </LayerGrid>
-              <Cluster className="pl-8 pr-6 py-8 gap-10 bg-surface w-full min-w-0 shrink-0">
+              <Cluster className="pl-8 pr-6 py-8 gap-10 bg-paper w-full min-w-0 shrink-0">
                 <Stack className="flex-1 min-w-0 gap-4">
-                  <p className="text-micro font-medium text-ink-charcoal line-clamp-2 min-h-28 m-0">
+                  <p className="text-micro font-medium text-ink-soft line-clamp-2 min-h-28 m-0">
                     {bag.name}
                   </p>
                   <p className="text-micro text-ink-muted tabular-nums m-0">
@@ -257,7 +257,7 @@ export function CompareTurnItem({
                 <Box
                   as="span"
                   aria-hidden="true"
-                  className="pl-12 pr-8 py-6 border-l border-border-subtle flex items-center shrink-0"
+                  className="pl-12 pr-8 py-6 border-l border-line flex items-center shrink-0"
                 >
                   <img
                     src="/assets/figma/icon-change-black.svg"
@@ -280,9 +280,9 @@ export function CompareTurnItem({
             exit="exit"
             onClick={() => onOpenPicker(turn.id, slot)}
             aria-label={`Pick a bag for slot ${slot === "A" ? 1 : 2}`}
-            className="stack-cell w-full h-full min-h-228 p-10 rounded-slot border border-dashed border-border-dashed bg-surface-tile hover:bg-surface-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
+            className="stack-cell w-full h-full min-h-228 p-10 rounded-sm border border-dashed border-line-dashed bg-tile hover:bg-tile-hover flex flex-col items-center justify-center gap-16 press-scale motion-reduce:transition-none"
           >
-            <span className="w-32 h-32 rounded-pill bg-surface-glass border border-border-glass-soft flex items-center justify-center overflow-hidden shrink-0">
+            <span className="w-32 h-32 rounded-full bg-glass border border-line-glass-soft flex items-center justify-center overflow-hidden shrink-0">
               <img
                 src="/assets/figma/icon-add-white.svg"
                 alt=""
@@ -291,7 +291,7 @@ export function CompareTurnItem({
                 className="w-24 h-24 max-w-none icon-sheet-fg"
               />
             </span>
-            <span className="text-body text-ink-sheet tracking-xs text-center leading-none">
+            <span className="text-body text-on-sheet tracking-xs text-center leading-none">
               Pick a bag
             </span>
           </motion.button>
@@ -369,7 +369,7 @@ export function CompareTurnItem({
             },
           }}
           exit={upwardCraftedBubbleVariants.exit as TargetAndTransition}
-          className={clsx("self-end p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 flex flex-row items-center gap-6", USER_BUBBLE_SURFACE)}
+          className={clsx("self-end p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs max-w-210 flex flex-row items-center gap-6", USER_BUBBLE_SURFACE)}
         >
           {(turn.showCompareIcon ||
             turn.userPrompt === "Help me compare bags") && (
@@ -427,43 +427,39 @@ export function CompareTurnItem({
             className="self-start flex flex-col gap-5 items-start"
           >
             <AssistantLabel />
-            <Box className={clsx("w-212 max-w-full bg-surface p-8 text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+            <Box className={clsx("w-212 max-w-full bg-paper p-8 text-ink tracking-xs", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
               {loadingMessage}
             </Box>
             <Box
               role="status"
               aria-label="Loading comparison tools"
-              className="h-22 px-10 rounded-pill bg-surface shadow-bubble flex flex-row items-center gap-4"
+              className="h-22 px-10 rounded-full bg-paper shadow-bubble flex flex-row items-center gap-4"
             >
-              <span className="size-4 rounded-pill bg-ink animate-dot-1" />
-              <span className="size-4 rounded-pill bg-ink animate-dot-2" />
-              <span className="size-4 rounded-pill bg-ink animate-dot-3" />
+              <span className="size-4 rounded-full bg-ink animate-dot-1" />
+              <span className="size-4 rounded-full bg-ink animate-dot-2" />
+              <span className="size-4 rounded-full bg-ink animate-dot-3" />
             </Box>
           </motion.div>
-        ) : (
-          <div
-            key="compare-stage-ready"
-            className="flex flex-col gap-20 w-full overflow-visible"
+        ) : !isComparedReady ? (
+          <motion.div
+            key="compare-stage-selecting"
+            ref={(node) => {
+              if (node) {
+                seenCompareSelectingTurnIds.add(turn.id);
+              }
+            }}
+            variants={staggerAnswerSequenceVariants}
+            initial={selectingAlreadySeen ? false : "hidden"}
+            animate="visible"
+            exit="exit"
+            className="flex flex-col gap-16 w-full overflow-visible"
           >
-            {/* Interactive Slot Selection stays mounted when "Compare my choices" is clicked */}
-            {mode === "interactive-slots" && (
-              <motion.div
-                ref={(node) => {
-                  if (node) {
-                    seenCompareSelectingTurnIds.add(turn.id);
-                  }
-                }}
-                variants={staggerAnswerSequenceVariants}
-                initial={selectingAlreadySeen ? false : "hidden"}
-                animate="visible"
-                className="flex flex-col gap-16 w-full overflow-visible"
-              >
                 <motion.div
                   variants={blurScaleVariants}
                   className="self-start flex flex-col gap-5 items-start"
                 >
                   <AssistantLabel />
-                  <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+                  <Box className={clsx("w-296 max-w-full bg-paper p-10 text-ink tracking-xs text-balance", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                     {getCompareSelectingCopy(
                       Boolean(turn.prefilledFromRecent),
                       Boolean(slotA && slotB),
@@ -480,7 +476,7 @@ export function CompareTurnItem({
                 </motion.div>
 
                 <AnimatePresence initial={!selectingAlreadySeen}>
-                  {slotA && slotB && (
+                  {stage === "selecting" && slotA && slotB && (
                     <div
                       ref={(node) =>
                         registerChoiceGroupRef(`${turn.id}:confirm`, node)
@@ -507,10 +503,10 @@ export function CompareTurnItem({
                             aria-pressed={isConfirmCompareActive}
                             onClick={() => onConfirmCompare(turn.id)}
                             className={clsx(
-                              "flex-1 min-w-0 min-h-100 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-30 text-left press-scale motion-reduce:transition-none",
+                              "flex-1 min-w-0 min-h-100 p-13 rounded-lg border border-line-glass flex flex-col justify-between gap-30 text-left press-scale motion-reduce:transition-none",
                               isConfirmCompareActive
-                                ? "bg-surface-user text-ink-user"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
+                                ? "bg-user text-on-user"
+                                : "bg-tile hover:bg-tile-hover text-on-sheet",
                             )}
                           >
                             <img
@@ -534,10 +530,10 @@ export function CompareTurnItem({
                             aria-pressed={isConfirmSomethingElseActive}
                             onClick={() => onConfirmSomethingElse(turn.id)}
                             className={clsx(
-                              "flex-1 min-w-0 min-h-100 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-30 text-left press-scale motion-reduce:transition-none",
+                              "flex-1 min-w-0 min-h-100 p-13 rounded-lg border border-line-glass flex flex-col justify-between gap-30 text-left press-scale motion-reduce:transition-none",
                               isConfirmSomethingElseActive
-                                ? "bg-surface-user text-ink-user"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
+                                ? "bg-user text-on-user"
+                                : "bg-tile hover:bg-tile-hover text-on-sheet",
                             )}
                           >
                             <img
@@ -555,7 +551,7 @@ export function CompareTurnItem({
                             </span>
                           </button>
                         </Box>
-                        <span className="text-micro text-ink-sheet">
+                        <span className="text-micro text-on-sheet">
                           Pick an option to continue
                         </span>
                         </>
@@ -564,33 +560,30 @@ export function CompareTurnItem({
                     </div>
                   )}
                 </AnimatePresence>
-              </motion.div>
-            )}
-
-            {/* Side-by-side Comparison Results continue directly below */}
-            <AnimatePresence initial={!resultsAlreadySeen}>
-              {isComparedReady && (
-                <motion.div
-                  key="compare-results"
-                  ref={(node) => {
-                    if (node) {
-                      seenCompareSelectingTurnIds.add(turn.id);
-                      seenCompareResultsTurnIds.add(turn.id);
-                    }
-                  }}
-                  variants={staggerAnswerSequenceVariants}
-                  initial={resultsAlreadySeen ? false : "hidden"}
-                  animate="visible"
-                  exit="exit"
-                  className="flex flex-col gap-20 w-full overflow-visible"
-                >
+          </motion.div>
+        ) : (
+          <motion.div
+            key="compare-results"
+            ref={(node) => {
+              registerChoiceGroupRef(`${turn.id}:results`, node);
+              if (node) {
+                seenCompareSelectingTurnIds.add(turn.id);
+                seenCompareResultsTurnIds.add(turn.id);
+              }
+            }}
+            variants={staggerAnswerSequenceVariants}
+            initial={resultsAlreadySeen ? false : "hidden"}
+            animate="visible"
+            exit="exit"
+            className="flex flex-col gap-20 w-full overflow-visible"
+          >
                   {/* 1. Coach AI Comparison Lead */}
                   <motion.div
                     variants={blurScaleVariants}
                     className="flex flex-col gap-5 items-start"
                   >
                     <AssistantLabel />
-                    <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+                    <Box className={clsx("w-296 max-w-full bg-paper p-10 text-ink tracking-xs text-balance", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                       Here’s a quick comparison between {slotA.shortName} and{" "}
                       {slotB.shortName}.
                     </Box>
@@ -603,7 +596,6 @@ export function CompareTurnItem({
                       slotB={slotB}
                       feedback={turn.feedback}
                       bagIdsInCart={bagIdsInCart}
-                      followUpQuestion={COMPARE_FOLLOW_UP_QUESTION}
                       onOpenPicker={onOpenPicker}
                       onToggleBagItem={onToggleBagItem}
                       onViewBagDetails={onViewBagDetails}
@@ -636,9 +628,9 @@ export function CompareTurnItem({
                             animate="visible"
                             exit="exit"
                             onClick={() => onOpenPicker(turn.id, slot)}
-                            className="stack-cell w-full bg-surface rounded-slot overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
+                            className="stack-cell w-full bg-paper rounded-sm overflow-hidden flex flex-col text-left press-scale motion-reduce:transition-none shadow-bubble"
                           >
-                            <LayerGrid className="w-full aspect-slot-card bg-surface-muted overflow-hidden shrink-0">
+                            <LayerGrid className="w-full aspect-slot-card bg-well overflow-hidden shrink-0">
                               <img
                                 src={bag.image}
                                 alt={bag.name}
@@ -650,7 +642,7 @@ export function CompareTurnItem({
                               alt=""
                               className="w-full h-2 object-cover shrink-0"
                             />
-                            <Stack className="p-10 gap-4 bg-surface w-full min-w-0">
+                            <Stack className="p-10 gap-4 bg-paper w-full min-w-0">
                               <p className="text-caption text-ink truncate m-0">
                                 {bag.name}
                               </p>
@@ -667,27 +659,27 @@ export function CompareTurnItem({
                   {/* 3. Cascading 6 Spec Rows + Side-by-Side Conversion Footer */}
                   <motion.div
                     variants={staggerCardsVariants}
-                    className="flex flex-col w-full text-ink-sheet"
+                    className="flex flex-col w-full text-on-sheet"
                   >
                     {specRows.map((row) => (
                       <motion.div
                         key={row.label}
                         variants={blurScaleVariants}
-                        className="py-10 flex flex-row gap-15 w-full border-b border-border-divider"
+                        className="py-10 flex flex-row gap-15 w-full border-b border-line-divider"
                       >
                         <Stack className="flex-1 min-w-0 gap-2">
-                          <span className="text-body text-ink-sheet">
+                          <span className="text-body text-on-sheet">
                             {row.label}
                           </span>
-                          <span className="text-subhead text-ink-sheet-muted tabular-nums">
+                          <span className="text-subhead text-on-sheet-muted tabular-nums">
                             {row.valueA}
                           </span>
                         </Stack>
                         <Stack className="flex-1 min-w-0 gap-2">
-                          <span className="text-body text-ink-sheet">
+                          <span className="text-body text-on-sheet">
                             {row.label}
                           </span>
-                          <span className="text-subhead text-ink-sheet-muted tabular-nums">
+                          <span className="text-subhead text-on-sheet-muted tabular-nums">
                             {row.valueB}
                           </span>
                         </Stack>
@@ -722,7 +714,7 @@ export function CompareTurnItem({
                                   onClick={() => onViewBagDetails?.(bag)}
                                   className="w-full min-h-48 flex flex-row items-center gap-8 text-left press-scale motion-reduce:transition-none"
                                 >
-                                  <Box className="w-38 h-46 rounded-slot bg-surface-muted overflow-hidden image-outline shrink-0">
+                                  <Box className="w-38 h-46 rounded-sm bg-well overflow-hidden image-outline shrink-0">
                                     <img
                                       src={bag.image}
                                       alt={bag.name}
@@ -730,10 +722,10 @@ export function CompareTurnItem({
                                     />
                                   </Box>
                                   <Stack className="min-w-0 flex-1 gap-2">
-                                    <span className="text-caption font-medium text-ink-sheet line-clamp-2 leading-tight text-pretty">
+                                    <span className="text-caption font-medium text-on-sheet line-clamp-2 leading-tight text-pretty">
                                       {bag.shortName}
                                     </span>
-                                    <span className="text-caption text-ink-sheet-muted tabular-nums">
+                                    <span className="text-caption text-on-sheet-muted tabular-nums">
                                       {bag.priceFormatted}
                                     </span>
                                   </Stack>
@@ -750,10 +742,10 @@ export function CompareTurnItem({
                                     }
                                     onClick={() => onToggleBagItem?.(bag)}
                                     className={clsx(
-                                      "w-full h-40 px-10 rounded-pill border flex flex-row items-center justify-center gap-6 text-caption font-medium tracking-xs whitespace-nowrap shadow-bubble press-scale motion-reduce:transition-none",
+                                      "w-full h-40 px-10 rounded-full border flex flex-row items-center justify-center gap-6 text-caption font-medium tracking-xs whitespace-nowrap shadow-bubble press-scale motion-reduce:transition-none",
                                       isInBag
-                                        ? "bg-ink text-ink-inverse border-border-glass"
-                                        : "bg-surface text-ink border-surface",
+                                        ? "bg-ink text-paper border-line-glass"
+                                        : "bg-paper text-ink border-paper",
                                     )}
                                   >
                                     <LayerGrid className="w-15 h-15 place-items-center shrink-0">
@@ -793,7 +785,7 @@ export function CompareTurnItem({
                                   <button
                                     type="button"
                                     onClick={() => onViewBagDetails?.(bag)}
-                                    className="w-full h-36 rounded-pill text-caption text-ink-sheet-soft hover:text-ink-sheet underline tracking-xs flex items-center justify-center press-scale motion-reduce:transition-none"
+                                    className="w-full h-36 rounded-full text-caption text-on-sheet-soft hover:text-on-sheet underline tracking-xs flex items-center justify-center press-scale motion-reduce:transition-none"
                                   >
                                     View details
                                   </button>
@@ -816,7 +808,7 @@ export function CompareTurnItem({
                       className="flex flex-col gap-5 items-start max-w-full min-w-0"
                     >
                       <AssistantLabel />
-                      <Stack className={clsx("w-296 max-w-full bg-surface p-10 gap-6", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW)}>
+                      <Stack className={clsx("w-296 max-w-full bg-paper p-10 gap-6", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW)}>
                         <p className={clsx(BUBBLE_TEXT, "font-medium text-ink tracking-xs m-0")}>
                           Our recommendation
                         </p>
@@ -830,12 +822,12 @@ export function CompareTurnItem({
                       variants={blurScaleVariants}
                       className="flex flex-col gap-4 items-start max-w-full min-w-0"
                     >
-                      <Box className={clsx("w-296 max-w-full bg-surface p-10 text-ink tracking-xs text-pretty", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
+                      <Box className={clsx("w-296 max-w-full bg-paper p-10 text-ink tracking-xs text-balance", ASSISTANT_BUBBLE_SHAPE, ASSISTANT_BUBBLE_SHADOW, BUBBLE_TEXT)}>
                         {COMPARE_FOLLOW_UP_QUESTION}
                       </Box>
 
                       <Cluster className="gap-5">
-                        <span className="text-micro text-ink-sheet">
+                        <span className="text-micro text-on-sheet">
                           How was my answer?
                         </span>
                         <Cluster>
@@ -845,10 +837,10 @@ export function CompareTurnItem({
                             aria-pressed={turn.feedback === "up"}
                             onClick={() => onFeedback(turn.id, "up")}
                             className={clsx(
-                              "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                              "w-34 h-34 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "up"
-                                ? "bg-surface-active"
-                                : "hover:bg-surface-glass",
+                                ? "bg-active"
+                                : "hover:bg-glass",
                             )}
                           >
                             <img
@@ -865,10 +857,10 @@ export function CompareTurnItem({
                             aria-pressed={turn.feedback === "down"}
                             onClick={() => onFeedback(turn.id, "down")}
                             className={clsx(
-                              "w-34 h-34 rounded-pill flex items-center justify-center press-scale motion-reduce:transition-none",
+                              "w-34 h-34 rounded-full flex items-center justify-center press-scale motion-reduce:transition-none",
                               turn.feedback === "down"
-                                ? "bg-surface-active"
-                                : "hover:bg-surface-glass",
+                                ? "bg-active"
+                                : "hover:bg-glass",
                             )}
                           >
                             <img
@@ -909,10 +901,10 @@ export function CompareTurnItem({
                             aria-pressed={isCompareFeaturesActive}
                             onClick={() => onCompareFeatures(turn.id)}
                             className={clsx(
-                              "flex-1 min-w-0 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-24 text-left press-scale motion-reduce:transition-none",
+                              "flex-1 min-w-0 p-13 rounded-lg border border-line-glass flex flex-col justify-between gap-24 text-left press-scale motion-reduce:transition-none",
                               isCompareFeaturesActive
-                                ? "bg-surface-user text-ink-user"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
+                                ? "bg-user text-on-user"
+                                : "bg-tile hover:bg-tile-hover text-on-sheet",
                             )}
                           >
                             <img
@@ -937,11 +929,11 @@ export function CompareTurnItem({
                             }
                             onClick={() => onFollowUpSomethingElse(turn.id)}
                             className={clsx(
-                              "flex-1 min-w-0 p-13 rounded-tile border border-border-glass flex flex-col justify-between gap-24 text-left press-scale motion-reduce:transition-none",
+                              "flex-1 min-w-0 p-13 rounded-lg border border-line-glass flex flex-col justify-between gap-24 text-left press-scale motion-reduce:transition-none",
                               isFollowUpHowToWearActive ||
                                 isFollowUpSomethingElseActive
-                                ? "bg-surface-user text-ink-user"
-                                : "bg-surface-tile hover:bg-surface-tile-hover text-ink-sheet",
+                                ? "bg-user text-on-user"
+                                : "bg-tile hover:bg-tile-hover text-on-sheet",
                             )}
                           >
                             <img
@@ -962,7 +954,7 @@ export function CompareTurnItem({
                             </span>
                           </button>
                         </Box>
-                        <span className="text-micro text-ink-sheet text-center">
+                        <span className="text-micro text-on-sheet text-center">
                           Pick an option to keep chatting
                         </span>
                       </Stack>
@@ -970,9 +962,6 @@ export function CompareTurnItem({
                     </div>
                   </motion.div>
                 </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
         )}
       </AnimatePresence>
     </div>

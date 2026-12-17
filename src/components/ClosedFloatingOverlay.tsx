@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
   AnimatePresence,
@@ -6,7 +6,7 @@ import {
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import type { ContentSpotMode } from "../data/catalog";
+import { PromptRail } from "./PromptRail";
 import {
   EASE_PREMIUM,
   RESUME_PILL_DELAY_MS,
@@ -14,17 +14,19 @@ import {
   resumePillAnnounceVariants,
   resumeSparkleAnnounceVariants,
 } from "../motion/presets";
-import { Box, Cluster, Layer, Stack } from "../primitives/Layout";
+import { Box, Cluster, LayerGrid, Stack } from "../primitives/Layout";
+
+const FLOATING_PROMPTS_SPAWN_DELAY_MS = 2000;
+const FLOATING_PROMPTS_VISIBLE_MS = 2000;
 
 export interface ClosedFloatingOverlayProps {
   visible: boolean;
   showResumePill: boolean;
-  contentSpotMode: ContentSpotMode;
-  contentSpotDismissed: boolean;
-  scenarioSelectorDismissed?: boolean;
-  hideScenarioSelector?: boolean;
-  onSelectSpotMode: (mode: ContentSpotMode) => void;
-  onDismissScenarioSelector?: () => void;
+  /** True once the shopper has scrolled past 4 PLP rows in the floating-button entry point. */
+  floatingEntryVisible: boolean;
+  /** Contextual prompts stacked above the floating CTA; empty unless the floating-button entry point is live. */
+  floatingPrompts: string[];
+  onSelectFloatingPrompt: (prompt: string) => void;
   onResumeChat: () => void;
   onScrollTop: () => void;
   onOpenFreshChat: () => void;
@@ -45,18 +47,18 @@ const closedOverlayVariants: Variants = {
 export function ClosedFloatingOverlay({
   visible,
   showResumePill,
-  contentSpotMode,
-  contentSpotDismissed,
-  scenarioSelectorDismissed = false,
-  hideScenarioSelector = false,
-  onSelectSpotMode,
-  onDismissScenarioSelector,
+  floatingEntryVisible,
+  floatingPrompts,
+  onSelectFloatingPrompt,
   onResumeChat,
   onScrollTop,
   onOpenFreshChat,
 }: ClosedFloatingOverlayProps) {
   const prefersReducedMotion = useReducedMotion();
   const [pillAnnounceReady, setPillAnnounceReady] = useState(false);
+  const [floatingPromptsVisible, setFloatingPromptsVisible] = useState(false);
+  const [floatingStrokeRunId, setFloatingStrokeRunId] = useState(0);
+  const hasRunFloatingHintRef = useRef(false);
 
   useEffect(() => {
     if (!visible || !showResumePill) {
@@ -78,7 +80,39 @@ export function ClosedFloatingOverlay({
     };
   }, [visible, showResumePill, prefersReducedMotion]);
 
-  const shouldRenderResumePill = showResumePill && pillAnnounceReady;
+  // Floating-button choreography after scrolling 4 rows:
+  // FAB appears -> 2s -> suggested prompts spawn from CTA + stroke hint plays -> 2s -> prompts hide, FAB remains.
+  useEffect(() => {
+    if (!floatingEntryVisible || floatingPrompts.length === 0) {
+      hasRunFloatingHintRef.current = false;
+      setFloatingPromptsVisible(false);
+      return;
+    }
+
+    if (!visible || hasRunFloatingHintRef.current) {
+      return;
+    }
+
+    hasRunFloatingHintRef.current = true;
+    const spawnTimerId = window.setTimeout(() => {
+      setFloatingPromptsVisible(true);
+      setFloatingStrokeRunId((n) => n + 1);
+    }, FLOATING_PROMPTS_SPAWN_DELAY_MS);
+
+    const hideTimerId = window.setTimeout(() => {
+      setFloatingPromptsVisible(false);
+    }, FLOATING_PROMPTS_SPAWN_DELAY_MS + FLOATING_PROMPTS_VISIBLE_MS);
+
+    return () => {
+      window.clearTimeout(spawnTimerId);
+      window.clearTimeout(hideTimerId);
+    };
+  }, [floatingEntryVisible, floatingPrompts.length, visible]);
+
+  const shouldRenderFloatingCta =
+    floatingEntryVisible && floatingPrompts.length > 0;
+  const shouldRenderResumePill =
+    showResumePill && pillAnnounceReady && !shouldRenderFloatingCta;
 
   return (
     <Box
@@ -102,10 +136,35 @@ export function ClosedFloatingOverlay({
             className="stack-cell self-end z-20 pointer-events-none w-full min-w-0 pb-safe-overlay flex flex-col"
           >
             <Box className="flex flex-row items-end justify-between gap-8 w-full min-w-0 px-12">
-              {/* Left slot keeps FABs pinned right whether resume pill is shown, exiting, or hidden */}
+              {/* Left slot: single floating CTA (either floating-button entry point with prompts, or resume pill) */}
               <Box className="flex items-end min-w-0">
                 <AnimatePresence mode="wait">
-                  {shouldRenderResumePill ? (
+                  {shouldRenderFloatingCta ? (
+                    <motion.div
+                      key="floating-prompt-rail"
+                      variants={prefersReducedMotion ? undefined : blurScaleVariants}
+                      initial={prefersReducedMotion ? false : "hidden"}
+                      animate={prefersReducedMotion ? { opacity: 1 } : "visible"}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0, transition: { duration: 0 } }
+                          : "exit"
+                      }
+                      className={clsx(
+                        visible ? "pointer-events-auto" : "pointer-events-none",
+                        "min-w-0 flex flex-col items-start",
+                      )}
+                    >
+                      <PromptRail
+                        layout="floating"
+                        prompts={floatingPrompts.slice(0, 3)}
+                        showPrompts={floatingPromptsVisible}
+                        strokeRunId={floatingStrokeRunId}
+                        onSelectPrompt={onSelectFloatingPrompt}
+                        onAskCoachAi={onOpenFreshChat}
+                      />
+                    </motion.div>
+                  ) : shouldRenderResumePill ? (
                     <motion.div
                       key="resume-chat-pill"
                       role="region"
@@ -123,26 +182,20 @@ export function ClosedFloatingOverlay({
                           : "exit"
                       }
                       transition={prefersReducedMotion ? { duration: 0 } : undefined}
-                      className="stack-grid shrink-0 isolate pointer-events-none"
+                      className="shrink-0 pointer-events-none"
                     >
-                      {/* Subtle directional stroke caustic cast into the pill's shadow footprint */}
-                      <Layer
-                        aria-hidden="true"
-                        className="z-0 rounded-pill resume-ai-glow pointer-events-none"
-                      />
-
-                      <Layer
+                      <LayerGrid
                         as="button"
                         type="button"
                         onClick={onResumeChat}
                         className={clsx(
                           visible ? "pointer-events-auto" : "pointer-events-none",
-                          "z-10 self-center justify-self-center resume-ai-pill rounded-pill shadow-resume-pill press-scale motion-reduce:transition-none",
+                          "h-40 rounded-full bg-paper border border-line-strong shadow-resume-pill press-scale motion-reduce:transition-none",
                         )}
                       >
                         <Cluster
                           as="span"
-                          className="h-37 pl-13 pr-15 bg-surface rounded-pill gap-6"
+                          className="stack-cell place-self-center pl-13 pr-15 gap-6"
                         >
                           <motion.img
                             variants={
@@ -160,7 +213,11 @@ export function ClosedFloatingOverlay({
                             Coach AI
                           </span>
                         </Cluster>
-                      </Layer>
+                        <span
+                          aria-hidden="true"
+                          className="stack-cell cta-stroke-ring cta-stroke-ring-delayed pointer-events-none"
+                        />
+                      </LayerGrid>
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
@@ -175,7 +232,7 @@ export function ClosedFloatingOverlay({
                 <button
                   type="button"
                   onClick={onOpenFreshChat}
-                  className="w-40 h-40 rounded-pill bg-surface shadow-fab flex items-center justify-center press-scale motion-reduce:transition-none"
+                  className="w-40 h-40 rounded-full bg-paper shadow-fab flex items-center justify-center press-scale motion-reduce:transition-none"
                 >
                   <img
                     src="/assets/figma/icon-fab-chat.svg"
@@ -189,7 +246,7 @@ export function ClosedFloatingOverlay({
                 <button
                   type="button"
                   onClick={onScrollTop}
-                  className="w-40 h-40 rounded-pill bg-surface shadow-fab flex items-center justify-center press-scale motion-reduce:transition-none"
+                  className="w-40 h-40 rounded-full bg-paper shadow-fab flex items-center justify-center press-scale motion-reduce:transition-none"
                 >
                   <img
                     src="/assets/figma/icon-fab-up.svg"
@@ -202,104 +259,6 @@ export function ClosedFloatingOverlay({
               </Stack>
             </Box>
 
-            {!hideScenarioSelector && (
-              <Box
-                className={clsx(
-                  "disclosure-grid w-full min-w-0 motion-reduce:transition-none",
-                  scenarioSelectorDismissed
-                    ? "disclosure-closed"
-                    : "disclosure-open",
-                )}
-              >
-                <Box
-                  inert={scenarioSelectorDismissed || undefined}
-                  className="overflow-hidden min-h-0 w-full min-w-0"
-                >
-                  <Box className="pt-10 px-12 flex justify-center w-full min-w-0">
-                    <Cluster
-                      as="nav"
-                      aria-label="Entry scenario selector"
-                      className={clsx(
-                        visible && !scenarioSelectorDismissed
-                          ? "pointer-events-auto"
-                          : "pointer-events-none",
-                        "min-w-0 max-w-full bg-surface-selector backdrop-blur-md border border-border-dock rounded-pill p-4 gap-3 shadow-fab",
-                      )}
-                    >
-                      <Cluster className="min-w-0 overflow-x-auto no-scrollbar gap-3">
-                        <button
-                          type="button"
-                          aria-pressed={
-                            contentSpotMode === "general" && !contentSpotDismissed
-                          }
-                          onClick={() => onSelectSpotMode("general")}
-                          className={clsx(
-                            "h-32 px-9 shrink-0 rounded-pill text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
-                            contentSpotMode === "general" && !contentSpotDismissed
-                              ? "bg-surface-user text-ink-user font-medium"
-                              : "text-ink-sheet-soft hover:text-ink-sheet",
-                          )}
-                        >
-                          General Copy
-                        </button>
-
-                        <button
-                          type="button"
-                          aria-pressed={
-                            contentSpotMode === "prompted" && !contentSpotDismissed
-                          }
-                          onClick={() => onSelectSpotMode("prompted")}
-                          className={clsx(
-                            "h-32 px-9 shrink-0 rounded-pill text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
-                            contentSpotMode === "prompted" && !contentSpotDismissed
-                              ? "bg-surface-user text-ink-user font-medium"
-                              : "text-ink-sheet-soft hover:text-ink-sheet",
-                          )}
-                        >
-                          Prompted Ad
-                        </button>
-
-                        <button
-                          type="button"
-                          aria-pressed={
-                            contentSpotMode === "compare" && !contentSpotDismissed
-                          }
-                          onClick={() => onSelectSpotMode("compare")}
-                          className={clsx(
-                            "h-32 px-9 shrink-0 rounded-pill text-caption tracking-xs whitespace-nowrap press-scale motion-reduce:transition-none",
-                            contentSpotMode === "compare" && !contentSpotDismissed
-                              ? "bg-surface-user text-ink-user font-medium"
-                              : "text-ink-sheet-soft hover:text-ink-sheet",
-                          )}
-                        >
-                          Compare Prompt
-                        </button>
-                      </Cluster>
-
-                      <Box
-                        aria-hidden="true"
-                        className="w-1 h-16 bg-border-divider shrink-0"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={onDismissScenarioSelector}
-                        aria-label="Dismiss scenario selector"
-                        className="size-32 shrink-0 rounded-pill flex items-center justify-center text-ink-sheet-soft hover:text-ink-sheet hover:bg-surface-tile-hover press-scale motion-reduce:transition-none"
-                      >
-                        <img
-                          src="/assets/figma/icon-close-sheet.svg"
-                          alt=""
-                          width={16}
-                          height={16}
-                          className="size-16 shrink-0 opacity-80 icon-sheet-fg"
-                        />
-                      </button>
-                    </Cluster>
-                  </Box>
-                </Box>
-              </Box>
-            )}
           </motion.div>
         ) : null}
       </AnimatePresence>

@@ -297,6 +297,20 @@ export const CONTENT_SPOT_AD_LAYOUT: ContentSpotAdLayout = "prompts";
 
 export type ContentSpotMode = "general" | "prompted" | "compare";
 
+/**
+ * How the shopper is offered the assistant on the results page. One at a time, so a demo
+ * shows each surface on its own. Figma "SRP 2 Entry Points" (node 2221:49717).
+ */
+export type EntryPoint = "content-spot" | "prompt-rail" | "floating-button";
+
+export const ENTRY_POINT_LABELS: Record<EntryPoint, string> = {
+  "content-spot": "Content spot",
+  "prompt-rail": "Prompt rail",
+  "floating-button": "Floating button",
+};
+
+export const DEFAULT_ENTRY_POINT: EntryPoint = "content-spot";
+
 export const STATEMENT_PROMPT = "Show me something that makes a statement";
 export const COMPARE_TABBYS_PROMPT = "Compare the Tabbys I viewed";
 export const COMPARE_LOADING_COPY = "Comparing side by side...";
@@ -322,6 +336,83 @@ export interface ContentSpotAdCopy {
   prompts: string[];
 }
 
+/**
+ * The three shopper journeys the demo can run, each starting from a different search.
+ * Switching one swaps the results headline and every contextual prompt in the experience
+ * (content spot, prompt rail, floating button) so all entry points stay on the same story.
+ */
+export type DemoUseCase = "product-type" | "product-name" | "use-case";
+
+export interface DemoUseCaseCopy {
+  id: DemoUseCase;
+  /** Shown in the demo widget, e.g. "Work tote". */
+  label: string;
+  /** How she got here, e.g. "by use case". Pairs with `label` in the demo widget. */
+  method: string;
+  /** What she typed into search. */
+  query: string;
+  resultsHeadline: string;
+  /** Two-line content-spot ad headline. */
+  adHeadlineLines: [string, string];
+  /** Contextual prompts in Figma order. Entry points with less room take the first N. */
+  prompts: string[];
+  /** The two bags she viewed in this journey; the compare scenario starts from them. */
+  comparePair: [BagProduct, BagProduct];
+}
+
+export const DEMO_USE_CASES: Record<DemoUseCase, DemoUseCaseCopy> = {
+  "product-type": {
+    id: "product-type",
+    label: "Shoulder bag",
+    method: "by product type",
+    query: "shoulder bag",
+    comparePair: [BAG_CATALOG[0], BAG_CATALOG[2]],
+    resultsHeadline: "150 results for shoulder bags",
+    adHeadlineLines: ["Still looking for the one?", "Just ask."],
+    prompts: [
+      "Show me something that makes a statement",
+      "Small but can still fit my phone",
+      "Wear it two ways",
+      "Match my going-out look",
+      "Perfect everyday go-to's",
+    ],
+  },
+  "product-name": {
+    id: "product-name",
+    label: "Tabby",
+    method: "by product name",
+    query: "tabby",
+    comparePair: [BAG_CATALOG[0], BAG_CATALOG[6]],
+    resultsHeadline: "24 results for Tabby",
+    adHeadlineLines: ["Not sure which Tabby?", "Just ask."],
+    prompts: [
+      "Which Tabby size is right for me?",
+      "What fits inside?",
+      "Help me pick a look and feel",
+      "Show me how it wears",
+      "Can I wear it as crossbody?",
+    ],
+  },
+  "use-case": {
+    id: "use-case",
+    label: "Work tote",
+    method: "by use case",
+    query: "work tote",
+    comparePair: [BAG_CATALOG[5], BAG_CATALOG[4]],
+    resultsHeadline: "86 results for work totes",
+    adHeadlineLines: ["Need one that works harder?", "Just ask."],
+    prompts: [
+      "Will my laptop fit?",
+      "Totes that won't weigh me down",
+      "Keeps my essentials from falling out",
+      "Made to move with me",
+      "Pockets that keep me organized",
+    ],
+  },
+};
+
+export const DEFAULT_DEMO_USE_CASE: DemoUseCase = "product-type";
+
 /** Shoulder Bag content-spot ad prompts (Kelcie Mohr copy, Nov 2026). */
 export const PROMPTED_AD_PROMPTS = [
   "Show me something that makes a statement",
@@ -331,7 +422,8 @@ export const PROMPTED_AD_PROMPTS = [
 
 export function getContentSpotAdCopy(
   mode: ContentSpotMode,
-  recentPair: [BagProduct, BagProduct] = DEFAULT_RECENT_COMPARE_BAGS
+  recentPair: [BagProduct, BagProduct] = DEFAULT_RECENT_COMPARE_BAGS,
+  useCase: DemoUseCase = DEFAULT_DEMO_USE_CASE
 ): ContentSpotAdCopy {
   if (mode === "compare") {
     const [bagA, bagB] = recentPair;
@@ -357,10 +449,11 @@ export function getContentSpotAdCopy(
     };
   }
 
+  // Figma assistant ad 2219:49477 — three prompts fit the card at 430px.
+  const copy = DEMO_USE_CASES[useCase];
   return {
-    // Figma assistant ad 2219:49477
-    headlineLines: ["Still looking for the one?", "Just ask."],
-    prompts: [...PROMPTED_AD_PROMPTS],
+    headlineLines: [...copy.adHeadlineLines],
+    prompts: copy.prompts.slice(0, 3),
   };
 }
 
@@ -558,7 +651,7 @@ export function getCannedReplyForPrompt(prompt: string): CannedReply {
     };
   }
 
-  if (lower.includes("how to wear")) {
+  if (lower.includes("how to wear") || lower.includes("how it wears")) {
     return {
       leadParagraphs: [
         "Here’s how people are wearing these styles right now — tap a clip for the full video experience.",
@@ -609,6 +702,96 @@ export function getCannedReplyForPrompt(prompt: string): CannedReply {
         "Crossbody wear tips are coming soon — this path is still a stub while we lock the final edit.",
       ],
       bags: [BAG_CATALOG[0], BAG_CATALOG[6], BAG_CATALOG[1]],
+      options: STUB_FOLLOW_UP_OPTIONS,
+    };
+  }
+
+  // Product-name journey: sizing and look-and-feel questions about one family.
+  if (lower.includes("size is right") || lower.includes("which tabby size")) {
+    return {
+      leadParagraphs: [
+        "Tabby comes in three carries. The 26 is the everyday one, the 20 stays close and compact, and the 19 is the night-out size that still takes your phone and cards.",
+      ],
+      bags: [BAG_CATALOG[0], BAG_CATALOG[1], BAG_CATALOG[6]],
+      options: [
+        "Compare Tabby 26 and Soft Tabby 20",
+        "What fits inside?",
+        "Can I wear it as crossbody?",
+      ],
+    };
+  }
+
+  if (lower.includes("look and feel")) {
+    return {
+      leadParagraphs: [
+        "Start with the mood. Polished leather reads tailored, quilted reads soft and evening-ready, and jacquard reads collected and archival.",
+      ],
+      bags: [BAG_CATALOG[0], BAG_CATALOG[2], BAG_CATALOG[3]],
+      options: STUB_FOLLOW_UP_OPTIONS,
+    };
+  }
+
+  // Use-case journey: the work tote questions.
+  if (lower.includes("laptop")) {
+    return {
+      leadParagraphs: [
+        "These carry a 13 to 14 inch laptop flat against the back wall, so the shape stays clean and nothing presses through the front.",
+      ],
+      bags: [BAG_CATALOG[5], BAG_CATALOG[4], BAG_CATALOG[3]],
+      options: [
+        "Pockets that keep me organized",
+        "Totes that won't weigh me down",
+        "Made to move with me",
+      ],
+    };
+  }
+
+  if (lower.includes("weigh me down") || lower.includes("lightweight")) {
+    return {
+      leadParagraphs: [
+        "Lighter totes come down to the leather weight and the lining. Softer, unstructured bodies carry full without adding much before you even pack.",
+      ],
+      bags: [BAG_CATALOG[1], BAG_CATALOG[5], BAG_CATALOG[3]],
+      options: STUB_FOLLOW_UP_OPTIONS,
+    };
+  }
+
+  if (lower.includes("falling out") || lower.includes("essentials")) {
+    return {
+      leadParagraphs: [
+        "For peace of mind on a commute, look for a zip top or a magnetic flap that closes over a deep interior rather than an open throat.",
+      ],
+      bags: [BAG_CATALOG[5], BAG_CATALOG[0], BAG_CATALOG[4]],
+      options: STUB_FOLLOW_UP_OPTIONS,
+    };
+  }
+
+  if (lower.includes("move with me")) {
+    return {
+      leadParagraphs: [
+        "These shift between shoulder and crossbody without changing hardware, so the same bag works for the commute and the rest of the day.",
+      ],
+      bags: [BAG_CATALOG[0], BAG_CATALOG[3], BAG_CATALOG[6]],
+      options: STUB_FOLLOW_UP_OPTIONS,
+    };
+  }
+
+  if (lower.includes("pockets") || lower.includes("organized")) {
+    return {
+      leadParagraphs: [
+        "Interior organisation is the difference here — slip pockets for a phone and transit card, plus a zip pocket for the things you don't want loose.",
+      ],
+      bags: [BAG_CATALOG[5], BAG_CATALOG[4], BAG_CATALOG[1]],
+      options: STUB_FOLLOW_UP_OPTIONS,
+    };
+  }
+
+  if (lower.includes("fit my phone") || lower.includes("small but")) {
+    return {
+      leadParagraphs: [
+        "Small without being precious — each of these takes a phone, cards, and a lipstick, and still closes cleanly.",
+      ],
+      bags: [BAG_CATALOG[6], BAG_CATALOG[1], BAG_CATALOG[8]],
       options: STUB_FOLLOW_UP_OPTIONS,
     };
   }

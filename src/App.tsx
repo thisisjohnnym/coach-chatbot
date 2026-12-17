@@ -11,7 +11,10 @@ import clsx from "clsx";
 import {
   COMPARE_LOADING_COPY,
   COMPARE_TABBYS_PROMPT,
+  DEFAULT_DEMO_USE_CASE,
+  DEFAULT_ENTRY_POINT,
   DEFAULT_RECENT_COMPARE_BAGS,
+  DEMO_USE_CASES,
   findMentionedBagsInPrompt,
   getCannedReplyForPrompt,
   getCompareSpotCopy,
@@ -21,6 +24,8 @@ import {
   UGC_PLAY_PROMPT,
   type BagProduct,
   type ContentSpotMode,
+  type DemoUseCase,
+  type EntryPoint,
   type StarterAction,
 } from "./data/catalog";
 import { Box, Layer, LayerGrid } from "./primitives/Layout";
@@ -38,6 +43,7 @@ import {
 import { PlpListing } from "./components/PlpListing";
 import type { StoriesSpotAction } from "./components/ContentSpotStories";
 import { ClosedFloatingOverlay } from "./components/ClosedFloatingOverlay";
+import { DemoControlWidget } from "./components/DemoControlWidget";
 import { AssistantSheetShell } from "./components/AssistantSheetShell";
 import { ColdStartView } from "./components/ColdStartView";
 import {
@@ -62,9 +68,11 @@ interface ActivePickerTarget {
   slot: "A" | "B";
 }
 
-// One resting sheet height for every state (welcome, waiting, answer) so the top edge never jumps.
-// Figma "Chat sheet height" Row 3 Variant B: 740pt sheet on a 930pt screen (~80%).
+// Thread resting sheet height: Figma "Chat sheet height" Row 3 Variant B (740pt on 930pt, ~80%).
 const SHEET_HEIGHT_RATIO = 0.8;
+// Cold start sheet height: Figma cold-start frames 2014:12581 / 2688:40367 (523pt on 930pt, ~56%).
+const COLD_START_HEIGHT_RATIO = 523 / 930;
+const MIN_COLD_START_STAGE_HEIGHT = 310;
 // Header (72px) + dock (~97px, more with the iOS safe area) that sit around the stage.
 const SHEET_HEADER_AND_DOCK_HEIGHT = 169;
 const MIN_STAGE_HEIGHT = 180;
@@ -119,7 +127,10 @@ export function App() {
     return "general";
   });
   const [contentSpotDismissed, setContentSpotDismissed] = useState(false);
-  const [scenarioSelectorDismissed, setScenarioSelectorDismissed] = useState(false);
+  // Demo controls: which surface offers the assistant, and which shopper journey it tells.
+  const [entryPoint, setEntryPoint] = useState<EntryPoint>(DEFAULT_ENTRY_POINT);
+  const [useCase, setUseCase] = useState<DemoUseCase>(DEFAULT_DEMO_USE_CASE);
+  const [pastFourRows, setPastFourRows] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(() =>
     typeof window !== "undefined" ? window.innerHeight : 930
   );
@@ -283,8 +294,13 @@ export function App() {
 
   const showNewChat = activeView === "thread" && !isTypingFocused;
 
-  const rawStageHeight =
-    Math.round(viewportHeight * SHEET_HEIGHT_RATIO) - SHEET_HEADER_AND_DOCK_HEIGHT;
+  const isColdStartHeight = activeView === "cold-start";
+  const rawStageHeight = isColdStartHeight
+    ? Math.max(
+        MIN_COLD_START_STAGE_HEIGHT,
+        Math.round(viewportHeight * COLD_START_HEIGHT_RATIO) - SHEET_HEADER_AND_DOCK_HEIGHT
+      )
+    : Math.round(viewportHeight * SHEET_HEIGHT_RATIO) - SHEET_HEADER_AND_DOCK_HEIGHT;
 
   const availableStageHeight = Math.max(
     MIN_STAGE_HEIGHT,
@@ -330,10 +346,26 @@ export function App() {
     inputRef.current?.blur();
   }, []);
 
-  const handleSelectSpotMode = useCallback((mode: ContentSpotMode) => {
-    setContentSpotMode(mode);
-    setContentSpotDismissed(false);
-  }, []);
+  /**
+   * Demo controls apply in place without closing the sheet, clearing the thread,
+   * or resetting scroll position so presenters can demo changes on the fly.
+   */
+  const handleApplyDemoControls = useCallback(
+    (next: {
+      entryPoint: EntryPoint;
+      contentSpotMode: ContentSpotMode;
+      useCase: DemoUseCase;
+    }) => {
+      setEntryPoint(next.entryPoint);
+      setContentSpotMode(next.contentSpotMode);
+      setUseCase(next.useCase);
+      // The two bags she viewed belong to the journey, so comparing work totes
+      // never offers up Tabbys.
+      setRecentlyViewedBags(DEMO_USE_CASES[next.useCase].comparePair);
+      setContentSpotDismissed(false);
+    },
+    []
+  );
 
   const enqueueCompareTurn = useCallback(
     (options: {
@@ -713,6 +745,14 @@ export function App() {
     [clearPendingTimers, enqueueCompareTurn, recentlyViewedBags, submitPrompt]
   );
 
+  /** Prompt rail and floating-button chips both open the sheet straight into that prompt. */
+  const handleSelectContextualPrompt = useCallback(
+    (prompt: string) => {
+      handleOpenFromContentSpot(contentSpotMode, prompt);
+    },
+    [contentSpotMode, handleOpenFromContentSpot]
+  );
+
   const handleTriggerStoriesAction = useCallback(
     (action: StoriesSpotAction) => {
       clearPendingTimers();
@@ -1010,9 +1050,22 @@ export function App() {
         setTurns((prev) =>
           prev.map((t) => {
             if (t.id !== currentTarget.turnId || t.kind !== "compare") return t;
-            return currentTarget.slot === "A"
-              ? { ...t, slotA: bag }
-              : { ...t, slotB: bag };
+            const nextSlotA = currentTarget.slot === "A" ? bag : t.slotA;
+            const nextSlotB = currentTarget.slot === "B" ? bag : t.slotB;
+            const hasBothSlots = nextSlotA !== null && nextSlotB !== null;
+            return {
+              ...t,
+              slotA: nextSlotA,
+              slotB: nextSlotB,
+              ...(hasBothSlots
+                ? {
+                    stage: "compared" as const,
+                    confirmSelectedOptions: t.confirmSelectedOptions.includes("compare-choices")
+                      ? t.confirmSelectedOptions
+                      : [...t.confirmSelectedOptions, "compare-choices" as const],
+                  }
+                : {}),
+            };
           })
         );
       }, IS_V2 ? 0 : EXIT_SETTLE_MS);
@@ -1204,12 +1257,14 @@ export function App() {
     >
       <div
         ref={mainRef}
-        className="absolute inset-0 bg-surface overflow-hidden isolate select-none stack-grid"
+        className="absolute inset-0 bg-paper overflow-hidden isolate select-none stack-grid"
       >
         {/* Layer 1: Scrollable Handbags PLP + Inline Content Spot */}
         <Layer className="w-full h-full overflow-hidden isolate z-0">
           <PlpListing
             scrollRef={plpScrollRef}
+            entryPoint={entryPoint}
+            useCase={useCase}
             contentSpotMode={contentSpotMode}
             contentSpotDismissed={contentSpotDismissed}
             storiesVariant={isStoriesVariant}
@@ -1220,6 +1275,9 @@ export function App() {
             onTriggerStoriesAction={handleTriggerStoriesAction}
             onDismissContentSpot={() => setContentSpotDismissed(true)}
             onSelectBagFromGrid={handleSelectBagFromPlp}
+            onSelectRailPrompt={handleSelectContextualPrompt}
+            onAskCoachAi={handleOpenFreshFromFab}
+            onPastFourRowsChange={setPastFourRows}
           />
         </Layer>
 
@@ -1228,17 +1286,24 @@ export function App() {
           <ClosedFloatingOverlay
             visible={!sheetOpen && floatingVisible && !detailBag}
             showResumePill={resumePillReady && shouldShowRecoveryPill}
-            contentSpotMode={contentSpotMode}
-            contentSpotDismissed={contentSpotDismissed}
-            scenarioSelectorDismissed={scenarioSelectorDismissed}
-            hideScenarioSelector={isStoriesVariant}
-            onSelectSpotMode={handleSelectSpotMode}
-            onDismissScenarioSelector={() => setScenarioSelectorDismissed(true)}
+            floatingEntryVisible={entryPoint === "floating-button" && pastFourRows}
+            floatingPrompts={
+              entryPoint === "floating-button" ? DEMO_USE_CASES[useCase].prompts : []
+            }
+            onSelectFloatingPrompt={handleSelectContextualPrompt}
             onResumeChat={handleResumeChat}
             onScrollTop={handleScrollPlpTop}
             onOpenFreshChat={handleOpenFreshFromFab}
           />
         </Layer>
+
+        {/* Demo-only controls: gear pinned to the top corner, panel over everything */}
+        <DemoControlWidget
+          entryPoint={entryPoint}
+          contentSpotMode={contentSpotMode}
+          useCase={useCase}
+          onApply={handleApplyDemoControls}
+        />
 
         {/* Product quick view — full phone frame, above PLP and chat sheet */}
         <Layer className="w-full h-full min-h-0 pointer-events-none isolate z-40 stack-grid grid-rows-1 overflow-hidden">

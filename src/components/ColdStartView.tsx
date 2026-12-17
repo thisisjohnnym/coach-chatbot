@@ -93,11 +93,11 @@ export function ColdStartView({
         aria-pressed={isSelected}
         onClick={() => onSelectStarter(action)}
         className={clsx(
-          "min-w-0 p-13 rounded-tile border flex flex-col items-start justify-between gap-12 text-left text-ink-sheet cold-start-card press-scale motion-reduce:transition-none will-change-transform",
+          "min-w-0 p-13 rounded-lg border flex flex-col items-start justify-between gap-12 text-left text-on-sheet cold-start-card press-scale motion-reduce:transition-none will-change-transform",
           isExitingSelection && "pointer-events-none",
           isSelected
-            ? "bg-surface-tile-hover border-surface-user"
-            : "bg-surface-tile hover:bg-surface-tile-hover border-border-glass"
+            ? "bg-tile-hover border-user"
+            : "bg-tile hover:bg-tile-hover border-line-glass"
         )}
       >
         <img
@@ -112,7 +112,7 @@ export function ColdStartView({
             <span className="text-body font-medium tracking-xs text-balance break-words">
               {V2_OUTCOME_COPY[action.id].title}
             </span>
-            <span className="text-caption text-ink-sheet-muted tracking-xs break-words">
+            <span className="text-caption text-on-sheet-muted tracking-xs break-words">
               {V2_OUTCOME_COPY[action.id].outcome}
             </span>
           </span>
@@ -198,7 +198,7 @@ export function ColdStartView({
           }
           className="cold-start-heading px-10 w-full text-center will-change-transform"
         >
-          <h2 className="text-heading text-ink-sheet tracking-sm font-normal text-balance m-0">
+          <h2 className="text-heading text-on-sheet tracking-sm font-normal text-balance m-0">
             How can I help?
           </h2>
         </motion.div>

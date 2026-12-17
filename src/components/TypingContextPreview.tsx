@@ -154,7 +154,7 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
           className="w-full h-full min-w-0 pl-10 pr-14 py-10 will-change-transform"
         >
           {context.kind === "title" ? (
-            <h2 className="text-heading text-ink-sheet tracking-sm font-normal text-balance text-center m-0">
+            <h2 className="text-heading text-on-sheet tracking-sm font-normal text-balance text-center m-0">
               How can I help?
             </h2>
           ) : context.kind === "user-image" ? (
@@ -176,18 +176,18 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
               {context.kind === "assistant" && IS_V2 && context.userText ? (
                 // v2: prior question on top (user tokens), assistant answer as a muted one-line snippet below
                 <Stack className="w-296 max-w-full shrink-0 gap-8 items-stretch">
-                  <p className={clsx("self-end shrink-0 p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0", USER_BUBBLE_SURFACE)}>
+                  <p className={clsx("self-end shrink-0 p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs max-w-210 text-caption tracking-xs text-balance m-0", USER_BUBBLE_SURFACE)}>
                     {context.userText}
                   </p>
                   <Stack className="gap-5 items-start min-w-0 w-full">
                     <AssistantLabel muted />
-                    <p className={clsx("w-full bg-surface p-8 text-caption text-ink-muted tracking-xs truncate m-0", ASSISTANT_BUBBLE_SHAPE)}>
+                    <p className={clsx("w-full bg-paper p-8 text-caption text-ink-muted tracking-xs truncate m-0", ASSISTANT_BUBBLE_SHAPE)}>
                       {context.paragraphs[0]}
                     </p>
                   </Stack>
                 </Stack>
               ) : context.kind === "assistant" ? (
-                <Stack className="w-296 max-w-full shrink-0 bg-surface p-8 rounded-bubble gap-15 text-caption text-ink tracking-xs text-balance">
+                <Stack className="w-296 max-w-full shrink-0 bg-paper p-8 rounded-xl gap-15 text-caption text-ink tracking-xs text-balance">
                   {context.paragraphs.map((paragraph) => (
                     <p key={paragraph} className="m-0">
                       {paragraph}
@@ -197,9 +197,9 @@ export function TypingContextPreview({ context, visible }: TypingContextPreviewP
               ) : (
                 <p
                   className={clsx(
-                    "shrink-0 p-8 rounded-tl-bubble rounded-bl-bubble rounded-br-bubble rounded-tr-sharp max-w-210 text-caption tracking-xs text-balance m-0",
+                    "shrink-0 p-8 rounded-tl-xl rounded-bl-xl rounded-br-xl rounded-tr-xs max-w-210 text-caption tracking-xs text-balance m-0",
                     // v2: the prior user message uses the user bubble tokens so it stays legible in both themes
-                    IS_V2 ? USER_BUBBLE_SURFACE : "bg-surface text-ink",
+                    IS_V2 ? USER_BUBBLE_SURFACE : "bg-paper text-ink",
                   )}
                 >
                   {context.text}
